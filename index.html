@@ -213,14 +213,11 @@
 
   <!-- 起動画面：リッチで上品な高級タイトルスプラッシュ（約2秒表示・タップで即スキップ可） -->
   <div id="splashScreen" onclick="dismissSplashScreen()" class="fixed inset-0 z-50 bg-[#050506] flex flex-col items-center justify-center p-6 overflow-hidden cursor-pointer">
-    <!-- 背景の繊細なゴールド・アンビエント光 -->
     <div class="splash-ambient absolute w-80 h-80 sm:w-96 sm:h-96 rounded-full bg-gradient-to-tr from-amber-500/15 via-yellow-200/10 to-transparent blur-3xl pointer-events-none"></div>
     <div class="absolute inset-4 sm:inset-8 border border-amber-200/15 rounded-3xl pointer-events-none"></div>
     <div class="absolute inset-5 sm:inset-9 border border-amber-200/5 rounded-[20px] pointer-events-none"></div>
 
-    <!-- 中央ブランドロゴブロック -->
     <div class="relative z-10 flex flex-col items-center text-center max-w-xs w-full">
-      <!-- 立体シャンパンゴールド・エンブレム -->
       <div class="splash-emblem-anim relative w-20 h-20 sm:w-24 sm:h-24 rounded-full p-[1.5px] bg-gradient-to-b from-amber-100 via-amber-400/80 to-amber-900/40 shadow-[0_12px_40px_rgba(245,158,11,0.22)] mb-6">
         <div class="w-full h-full rounded-full bg-gradient-to-b from-neutral-900 via-[#0a0a0c] to-black flex items-center justify-center relative overflow-hidden">
           <div class="absolute inset-0 bg-[radial-gradient(circle_at_30%_25%,rgba(253,230,138,0.18),transparent_60%)]"></div>
@@ -232,21 +229,17 @@
         </div>
       </div>
 
-      <!-- メインタイトル（金属光沢グラデーション＋シマー光） -->
       <div class="relative overflow-hidden px-3 py-1">
         <h1 class="splash-title-anim yamax-logo-font text-4xl sm:text-5xl bg-gradient-to-b from-[#fffbeb] via-[#fde68a] to-[#b45309] bg-clip-text text-transparent drop-shadow-[0_4px_18px_rgba(251,191,36,0.25)]">
           YAMAX
         </h1>
-        <!-- 表面を横切る上品な光の反射 -->
         <div class="splash-shimmer-bar absolute inset-y-0 left-0 w-12 bg-gradient-to-r from-transparent via-white/35 to-transparent pointer-events-none"></div>
       </div>
 
-      <!-- ゴールドの繊細なヘアライン -->
       <div class="w-48 sm:w-56 h-[1px] my-3.5 flex justify-center">
         <div class="splash-line-anim h-full bg-gradient-to-r from-transparent via-amber-300/80 to-transparent"></div>
       </div>
 
-      <!-- モデル表記 ＆ 上品なサブコピー -->
       <p class="text-[11px] sm:text-xs font-mono font-bold tracking-[0.34em] text-amber-200/90 uppercase">
         16-PAD SAMPLER
       </p>
@@ -255,7 +248,6 @@
       </p>
     </div>
 
-    <!-- 下部インジケーター -->
     <div class="absolute bottom-8 sm:bottom-11 flex flex-col items-center gap-2 opacity-75">
       <span class="text-[9px] font-mono tracking-[0.35em] text-amber-200/70 uppercase">SP-16 EDITION</span>
     </div>
@@ -277,7 +269,7 @@
             <h1 class="yamax-logo-font text-lg sm:text-xl bg-gradient-to-b from-white via-neutral-100 to-neutral-400 bg-clip-text text-transparent drop-shadow-[0_1px_1px_rgba(255,255,255,0.25)]">
               YAMAX
             </h1>
-            <span class="text-[8px] font-mono font-extrabold tracking-widest text-amber-300/90 uppercase hidden xs:inline">SP-16</span>
+            <span class="text-[8px] font-mono font-extrabold tracking-widest text-amber-300/90 uppercase inline-block">SP-16</span>
           </div>
         </div>
 
@@ -346,7 +338,6 @@
     <main id="boardSwipeArea" class="w-full bg-neutral-950 border-2 border-neutral-800 p-1.5 sm:p-2 rounded-3xl relative">
       <div id="padsContainer" class="grid grid-cols-4 gap-1.5 sm:gap-2"></div>
 
-      <!-- 同じレイヤーにフラットに埋め込まれた中央赤丸ボタン -->
       <button id="parrotBtn"
         aria-label="オウム返しボタン"
         style="transform: translate(-50%, -50%);"
@@ -371,7 +362,6 @@
         </button>
       </div>
 
-      <!-- データ保存＆復元バー -->
       <div class="grid grid-cols-3 gap-1.5 pt-1 border-t border-neutral-800">
         <button onclick="exportAllJson()" class="bg-white hover:bg-neutral-200 active:scale-95 text-black py-1.5 px-1 rounded-xl text-[10px] font-black border border-white leading-tight">
           💾 全データ保存<br><span class="text-[9px] font-bold opacity-80">(.jsonデータ)</span>
@@ -427,6 +417,19 @@
     const MAX_PAGES = 3;
 
     let isGlobalPaused = false;
+    let saveDebounceTimer = null;
+
+    // ブラウザ対応に合わせた安全なMediaRecorder生成ヘルパー
+    function createSafeMediaRecorder(stream) {
+      if (typeof MediaRecorder === 'undefined') return null;
+      const candidates = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/aac'];
+      for (const mime of candidates) {
+        if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(mime)) {
+          return new MediaRecorder(stream, { mimeType: mime });
+        }
+      }
+      return new MediaRecorder(stream);
+    }
 
     function showSimpleConfirm(message = '削除しますか？', okLabel = 'はい', okColorClass = 'bg-rose-600 hover:bg-rose-500 border-rose-300') {
       return new Promise((resolve) => {
@@ -613,6 +616,15 @@
       } catch (e) {
         globalStatus.innerText = "⚠️ 自動保存に失敗しました（データ保存を推奨）";
       }
+    }
+
+    // スライダー連続操作時の負荷軽減用デバウンス保存
+    function saveStateDebounced(delay = 300) {
+      if (saveDebounceTimer) clearTimeout(saveDebounceTimer);
+      saveDebounceTimer = setTimeout(() => {
+        saveDebounceTimer = null;
+        saveState();
+      }, delay);
     }
 
     async function loadState() {
@@ -959,7 +971,7 @@
 
       if (pad) {
         pad.volume = numVal;
-        saveState();
+        saveStateDebounced(300);
         if (activeLoops[loopKey] && activeLoops[loopKey].gainNode && audioCtx) {
           activeLoops[loopKey].gainNode.gain.setValueAtTime(numVal, audioCtx.currentTime);
         }
@@ -979,7 +991,7 @@
 
       if (pad) {
         pad.speed = numVal;
-        saveState();
+        saveStateDebounced(300);
         if (activeLoops[loopKey] && activeLoops[loopKey].source && audioCtx) {
           activeLoops[loopKey].source.playbackRate.setValueAtTime(numVal, audioCtx.currentTime);
         }
@@ -1119,13 +1131,14 @@
 
     async function initRecorder() {
       try {
-        micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        const options = { mimeType: 'audio/webm' };
-        if (!MediaRecorder.isTypeSupported('audio/webm')) {
-          if (MediaRecorder.isTypeSupported('audio/mp4')) options.mimeType = 'audio/mp4';
-          else options.mimeType = '';
+        if (!micStream) {
+          micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
         }
-        mediaRecorder = new MediaRecorder(micStream, options);
+        mediaRecorder = createSafeMediaRecorder(micStream);
+        if (!mediaRecorder) {
+          globalStatus.innerText = "⚠️ このブラウザは録音に対応していません";
+          return false;
+        }
 
         mediaRecorder.ondataavailable = (event) => {
           if (event.data.size > 0) audioChunks.push(event.data);
@@ -1158,8 +1171,10 @@
             recordingTarget = null;
           };
         };
+        return true;
       } catch (err) {
         globalStatus.innerText = "⚠️ マイクのアクセス許可が必要です";
+        return false;
       }
     }
 
@@ -1281,13 +1296,12 @@
         }
 
         try {
-          const options = { mimeType: 'audio/webm' };
-          if (!MediaRecorder.isTypeSupported('audio/webm')) {
-            if (MediaRecorder.isTypeSupported('audio/mp4')) options.mimeType = 'audio/mp4';
-            else options.mimeType = '';
-          }
           parrotChunks = [];
-          parrotRecorder = new MediaRecorder(micStream, options);
+          parrotRecorder = createSafeMediaRecorder(micStream);
+          if (!parrotRecorder) {
+            globalStatus.innerText = "⚠️ このブラウザは録音に対応していません";
+            return;
+          }
 
           parrotRecorder.ondataavailable = (e) => {
             if (e.data.size > 0) parrotChunks.push(e.data);
@@ -1438,10 +1452,17 @@
         }
       };
 
+      const onCancel = () => {
+        clearTimeout(parrotTapTimer);
+        parrotTapCount = 0;
+        if (isParrotRecording) stopParrotRec();
+      };
+
       btn.addEventListener('mousedown', onDown);
       btn.addEventListener('mouseup', onUp);
       btn.addEventListener('touchstart', onDown, { passive: false });
       btn.addEventListener('touchend', onUp, { passive: false });
+      btn.addEventListener('touchcancel', onCancel);
     }
 
     setupParrotButton();
@@ -1449,6 +1470,10 @@
     async function toggleScreenRecording() {
       const btn = document.getElementById('screenRecBtn');
       if (!isScreenRecording) {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+          globalStatus.innerText = "⚠️ この端末のブラウザは画面収録に非対応です";
+          return;
+        }
         try {
           const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
           screenChunks = [];
@@ -1485,12 +1510,11 @@
       if (!isMasterRecording) {
         try {
           masterChunks = [];
-          const options = { mimeType: 'audio/webm' };
-          if (!MediaRecorder.isTypeSupported('audio/webm')) {
-            if (MediaRecorder.isTypeSupported('audio/mp4')) options.mimeType = 'audio/mp4';
-            else options.mimeType = '';
+          masterRecorder = createSafeMediaRecorder(masterDestination.stream);
+          if (!masterRecorder) {
+            globalStatus.innerText = "⚠️ 音源収録に対応していません";
+            return;
           }
-          masterRecorder = new MediaRecorder(masterDestination.stream, options);
           masterRecorder.ondataavailable = e => { if (e.data.size > 0) masterChunks.push(e.data); };
           masterRecorder.onstop = () => {
             const blob = new Blob(masterChunks, { type: masterRecorder.mimeType || 'audio/webm' });
@@ -1570,7 +1594,6 @@
           <div id="pad-${pad.id}" 
             class="aspect-[4/4.6] rounded-2xl p-1 sm:p-1.5 flex flex-col justify-between items-center transition-colors duration-100 cursor-pointer select-none border-2 relative ${stateClasses}">
             
-            <!-- 上半分：再生・録音トリガー専用エリア -->
             <div class="w-full flex-1 flex flex-col justify-between">
               <div class="w-full flex justify-between items-center gap-0.5">
                 <span class="text-[9px] font-black px-1 py-0.5 rounded leading-none pointer-events-none ${hasAudio ? 'bg-black text-amber-300' : 'bg-neutral-200 text-black'}">${padCode}</span>
@@ -1604,7 +1627,6 @@
               </div>
             </div>
 
-            <!-- 下半分：音量・速度どちらもフル幅の大型スライダー -->
             ${hasAudio ? `
               <div class="w-full z-20 slider-zone bg-black/10 rounded-xl px-1.5 py-1.5 flex flex-col gap-2 mt-0.5" 
                 onmousedown="event.stopPropagation()" 
@@ -1613,7 +1635,6 @@
                 ontouchend="event.stopPropagation()" 
                 onclick="event.stopPropagation()">
                 
-                <!-- 1本目：🔊 音量スライダー -->
                 <div class="w-full flex items-center gap-1">
                   <span class="text-[9px] leading-none shrink-0">🔊</span>
                   <input type="range" id="pad-vol-slider-${pad.id}" min="0" max="1" step="0.05" value="${pad.volume !== undefined ? pad.volume : 1.0}" 
@@ -1621,7 +1642,6 @@
                     class="pad-slider w-full cursor-pointer block">
                 </div>
 
-                <!-- 2本目：⚡ 速度スライダー（音量とまったく同じ長さ） -->
                 <div class="w-full flex items-center gap-1">
                   <span class="text-[9px] leading-none shrink-0">⚡</span>
                   <input type="range" id="pad-speed-slider-${pad.id}" min="0.5" max="2.0" step="0.05" value="${speedVal}" 
@@ -1676,7 +1696,7 @@
                 if (!ok) return;
               }
               stopLoop(pageIdx, pad.id);
-              startRecording(pageIdx, pad.id);
+              await startRecording(pageIdx, pad.id);
             }
           }, 320);
         };
@@ -1739,7 +1759,7 @@
         };
 
         const handleTouchEnd = async (e) => {
-          if (!isHolding) return;
+          if (!isHolding && !(recordingTarget && recordingTarget.padId === pad.id)) return;
           e.preventDefault();
           isHolding = false;
           clearTimeout(holdTimeout);
@@ -1797,6 +1817,17 @@
           }
         };
 
+        const handleTouchCancel = () => {
+          isHolding = false;
+          clearTimeout(holdTimeout);
+          clearTimeout(tapTimer);
+          tapCount = 0;
+          el.classList.remove('is-deleting', 'is-locking');
+          if (recordingTarget && recordingTarget.padId === pad.id) {
+            stopRecording();
+          }
+        };
+
         el.addEventListener('mousedown', handleTouchStart);
         el.addEventListener('mousemove', handleTouchMove);
         el.addEventListener('mouseup', handleTouchEnd);
@@ -1812,6 +1843,7 @@
         el.addEventListener('touchstart', handleTouchStart, { passive: false });
         el.addEventListener('touchmove', handleTouchMove, { passive: false });
         el.addEventListener('touchend', handleTouchEnd, { passive: false });
+        el.addEventListener('touchcancel', handleTouchCancel);
       });
     }
 
@@ -1820,8 +1852,11 @@
       renderPads();
     }
 
-    function startRecording(pageIdx, padId) {
-      if (!mediaRecorder) return;
+    async function startRecording(pageIdx, padId) {
+      if (!mediaRecorder) {
+        const ready = await initRecorder();
+        if (!ready || !mediaRecorder) return;
+      }
       const pad = appState.pages[pageIdx].pads.find(p => p.id === padId);
       if (pad && pad.isLocked) {
         globalStatus.innerText = `🔒 「${pad.title}」はロックされています`;
