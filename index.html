@@ -7,7 +7,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Orbitron:wght@700;800;900&display=swap" rel="stylesheet">
   <style>
     html, body {
       width: 100%;
@@ -19,13 +19,63 @@
       background-color: #000000;
     }
 
-    /* YAMAHAの楽器ロゴ風 YAMAX ブランドフォント */
     .yamax-logo-font {
       font-family: 'Orbitron', sans-serif;
       font-weight: 900;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.08em;
       transform: scaleY(0.92);
       display: inline-block;
+    }
+
+    .luxury-serif {
+      font-family: 'Cormorant Garamond', serif;
+    }
+
+    /* リッチなスプラッシュ（タイトル）画面用アニメーション */
+    @keyframes splash-emblem-in {
+      0% { opacity: 0; transform: scale(0.86) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes splash-text-in {
+      0% { opacity: 0; letter-spacing: 0.28em; filter: blur(4px); }
+      100% { opacity: 1; letter-spacing: 0.16em; filter: blur(0); }
+    }
+    @keyframes splash-line-grow {
+      0% { width: 0%; opacity: 0; }
+      100% { width: 100%; opacity: 1; }
+    }
+    @keyframes luxury-shimmer {
+      0% { transform: translateX(-140%) skewX(-25deg); }
+      100% { transform: translateX(240%) skewX(-25deg); }
+    }
+    @keyframes ambient-glow {
+      0%, 100% { opacity: 0.45; transform: scale(1); }
+      50% { opacity: 0.75; transform: scale(1.06); }
+    }
+
+    .splash-emblem-anim {
+      animation: splash-emblem-in 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .splash-title-anim {
+      animation: splash-text-in 0.95s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
+    }
+    .splash-line-anim {
+      animation: splash-line-grow 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.35s both;
+    }
+    .splash-shimmer-bar {
+      animation: luxury-shimmer 1.6s ease-in-out 0.45s forwards;
+    }
+    .splash-ambient {
+      animation: ambient-glow 2.4s ease-in-out infinite;
+    }
+
+    #splashScreen {
+      transition: opacity 0.65s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.65s;
+    }
+    #splashScreen.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
     }
 
     @keyframes recording-pulse {
@@ -97,14 +147,63 @@
     }
     .is-locking span { color: #ffffff !important; }
 
+    /* 音量・速度どちらも同じ長さ＆大型つまみ（18px） */
+    .pad-slider, .pad-slider-speed {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 999px;
+      touch-action: pan-x;
+      outline: none;
+    }
     .pad-slider {
-      accent-color: #000000;
-      touch-action: pan-x;
+      background: rgba(0, 0, 0, 0.3);
     }
+    .pad-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #111111;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.5);
+      cursor: pointer;
+    }
+    .pad-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #111111;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.5);
+      cursor: pointer;
+    }
+
     .pad-slider-speed {
-      accent-color: #7c3aed;
-      touch-action: pan-x;
+      background: rgba(109, 40, 217, 0.35);
     }
+    .pad-slider-speed::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #6d28d9;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.5);
+      cursor: pointer;
+    }
+    .pad-slider-speed::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #6d28d9;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.5);
+      cursor: pointer;
+    }
+
     .master-slider {
       accent-color: #ffffff;
     }
@@ -112,12 +211,61 @@
 </head>
 <body class="bg-black text-white flex items-center justify-center p-2 sm:p-3 select-none">
 
+  <!-- 起動画面：リッチで上品な高級タイトルスプラッシュ（約2秒表示・タップで即スキップ可） -->
+  <div id="splashScreen" onclick="dismissSplashScreen()" class="fixed inset-0 z-50 bg-[#050506] flex flex-col items-center justify-center p-6 overflow-hidden cursor-pointer">
+    <!-- 背景の繊細なゴールド・アンビエント光 -->
+    <div class="splash-ambient absolute w-80 h-80 sm:w-96 sm:h-96 rounded-full bg-gradient-to-tr from-amber-500/15 via-yellow-200/10 to-transparent blur-3xl pointer-events-none"></div>
+    <div class="absolute inset-4 sm:inset-8 border border-amber-200/15 rounded-3xl pointer-events-none"></div>
+    <div class="absolute inset-5 sm:inset-9 border border-amber-200/5 rounded-[20px] pointer-events-none"></div>
+
+    <!-- 中央ブランドロゴブロック -->
+    <div class="relative z-10 flex flex-col items-center text-center max-w-xs w-full">
+      <!-- 立体シャンパンゴールド・エンブレム -->
+      <div class="splash-emblem-anim relative w-20 h-20 sm:w-24 sm:h-24 rounded-full p-[1.5px] bg-gradient-to-b from-amber-100 via-amber-400/80 to-amber-900/40 shadow-[0_12px_40px_rgba(245,158,11,0.22)] mb-6">
+        <div class="w-full h-full rounded-full bg-gradient-to-b from-neutral-900 via-[#0a0a0c] to-black flex items-center justify-center relative overflow-hidden">
+          <div class="absolute inset-0 bg-[radial-gradient(circle_at_30%_25%,rgba(253,230,138,0.18),transparent_60%)]"></div>
+          <svg viewBox="0 0 24 24" class="w-10 h-10 sm:w-11 sm:h-11 text-amber-200 drop-shadow-[0_2px_8px_rgba(251,191,36,0.45)]" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+            <circle cx="12" cy="12" r="9.5" stroke="rgba(253,230,138,0.25)" stroke-width="0.8"/>
+            <path d="M12 3.5v17M6.2 6.2l11.6 11.6M17.8 6.2L6.2 17.8"/>
+            <circle cx="12" cy="12" r="2.3" fill="#070708" stroke="#fde68a" stroke-width="1.4"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- メインタイトル（金属光沢グラデーション＋シマー光） -->
+      <div class="relative overflow-hidden px-3 py-1">
+        <h1 class="splash-title-anim yamax-logo-font text-4xl sm:text-5xl bg-gradient-to-b from-[#fffbeb] via-[#fde68a] to-[#b45309] bg-clip-text text-transparent drop-shadow-[0_4px_18px_rgba(251,191,36,0.25)]">
+          YAMAX
+        </h1>
+        <!-- 表面を横切る上品な光の反射 -->
+        <div class="splash-shimmer-bar absolute inset-y-0 left-0 w-12 bg-gradient-to-r from-transparent via-white/35 to-transparent pointer-events-none"></div>
+      </div>
+
+      <!-- ゴールドの繊細なヘアライン -->
+      <div class="w-48 sm:w-56 h-[1px] my-3.5 flex justify-center">
+        <div class="splash-line-anim h-full bg-gradient-to-r from-transparent via-amber-300/80 to-transparent"></div>
+      </div>
+
+      <!-- モデル表記 ＆ 上品なサブコピー -->
+      <p class="text-[11px] sm:text-xs font-mono font-bold tracking-[0.34em] text-amber-200/90 uppercase">
+        16-PAD SAMPLER
+      </p>
+      <p class="luxury-serif italic text-sm sm:text-base tracking-[0.18em] text-neutral-400 mt-1.5">
+        Precision Sound &amp; Voice Instrument
+      </p>
+    </div>
+
+    <!-- 下部インジケーター -->
+    <div class="absolute bottom-8 sm:bottom-11 flex flex-col items-center gap-2 opacity-75">
+      <span class="text-[9px] font-mono tracking-[0.35em] text-amber-200/70 uppercase">SP-16 EDITION</span>
+    </div>
+  </div>
+
   <div id="appWrapper" class="w-full max-w-md flex flex-col justify-center gap-1.5 sm:gap-2 my-auto">
 
-    <!-- ヘッダー ＆ マスター音量・収録コントロール -->
+    <!-- ヘッダー ＆ マスター音量・一時停止・全リセット・収録コントロール -->
     <header class="text-center space-y-1.5">
       <div class="px-1 flex items-center justify-between gap-1.5">
-        <!-- YAMAHA楽器機風の YAMAX ブランドエンブレム -->
         <div class="flex items-center gap-2 min-w-0">
           <div class="w-6 h-6 rounded-full border-[1.5px] border-amber-300/90 bg-gradient-to-b from-neutral-800 to-black flex items-center justify-center shrink-0 shadow-[0_0_8px_rgba(251,191,36,0.3)]">
             <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 text-amber-300" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
@@ -141,13 +289,22 @@
         </div>
       </div>
       
-      <!-- マスター音量調整バー ＋ パッドスライダーモード切替 -->
-      <div class="bg-neutral-950 border-2 border-neutral-700 py-1 px-2.5 rounded-2xl flex items-center justify-between gap-2">
-        <span class="text-[11px] font-extrabold text-white whitespace-nowrap">🔊 全体</span>
-        <input type="range" id="masterVolume" min="0" max="1" step="0.01" value="1" oninput="changeMasterVolume(this.value)" class="master-slider w-full h-2 bg-neutral-700 rounded-lg cursor-pointer">
-        <span id="masterVolText" class="text-[11px] font-mono font-black text-white w-9 text-right shrink-0">100%</span>
-        <button onclick="toggleSliderMode()" id="sliderModeBtn" class="shrink-0 bg-neutral-800 hover:bg-neutral-700 active:scale-95 text-white border border-neutral-500 px-2 py-1 rounded-xl text-[10px] font-black whitespace-nowrap transition">
-          🎚️ 音量操作中
+      <!-- マスター音量調整バー ＋ 一時停止 ＋ 全リセットボタン -->
+      <div class="grid grid-cols-12 gap-1.5">
+        <div class="col-span-6 bg-neutral-950 border-2 border-neutral-700 py-1.5 px-2.5 rounded-2xl flex items-center justify-between gap-1.5">
+          <span class="text-[11px] font-extrabold text-white whitespace-nowrap">🔊</span>
+          <input type="range" id="masterVolume" min="0" max="1" step="0.01" value="1" oninput="changeMasterVolume(this.value)" class="master-slider w-full h-2 bg-neutral-700 rounded-lg cursor-pointer">
+          <span id="masterVolText" class="text-[11px] font-mono font-black text-white w-9 text-right shrink-0">100%</span>
+        </div>
+
+        <button onclick="toggleGlobalPause()" id="globalPauseBtn" class="col-span-3 bg-amber-400 hover:bg-amber-300 active:scale-95 text-black border-2 border-white py-1.5 px-1 rounded-2xl text-[11px] font-black flex items-center justify-center gap-0.5 transition shadow">
+          <span id="globalPauseIcon" class="text-xs leading-none">⏸️</span>
+          <span id="globalPauseText" class="whitespace-nowrap">一時停止</span>
+        </button>
+
+        <button onclick="confirmAndResetAll()" class="col-span-3 bg-rose-600 hover:bg-rose-500 active:scale-95 text-white border-2 border-rose-300 py-1.5 px-1 rounded-2xl text-[11px] font-black flex items-center justify-center gap-0.5 transition shadow">
+          <span class="text-xs leading-none">🔄</span>
+          <span class="whitespace-nowrap">全リセット</span>
         </button>
       </div>
 
@@ -163,7 +320,7 @@
 
       <!-- ページ切り替え ＆ ページ管理バー -->
       <div class="bg-neutral-900 border-2 border-neutral-700 p-1 rounded-2xl flex items-center justify-between gap-1">
-        <button onclick="prevPage()" id="prevPageBtn" class="bg-white text-black disabled:bg-neutral-800 disabled:text-neutral-500 font-black text-xs px-2.5 py-1.5 rounded-xl active:scale-95 transition">
+        <button onclick="prevPage()" id="prevPageBtn" class="bg-white text-black disabled:bg-neutral-800 disabled:text-neutral-500 font-black text-xs px-3 py-1.5 rounded-xl active:scale-95 transition">
           ◀
         </button>
 
@@ -175,11 +332,11 @@
           <div id="pageDots" class="flex items-center gap-1.5 mt-0.5"></div>
         </div>
 
-        <button onclick="nextOrAddPage()" id="nextPageBtn" class="bg-white text-black disabled:bg-neutral-800 disabled:text-neutral-500 font-black text-xs px-2.5 py-1.5 rounded-xl active:scale-95 transition whitespace-nowrap">
+        <button onclick="nextOrAddPage()" id="nextPageBtn" class="bg-white text-black disabled:bg-neutral-800 disabled:text-neutral-500 font-black text-xs px-3 py-1.5 rounded-xl active:scale-95 transition whitespace-nowrap">
           ▶ / ＋
         </button>
 
-        <button onclick="deleteCurrentPage()" class="bg-rose-600 hover:bg-rose-500 active:scale-95 text-white text-[11px] font-black px-2 py-1.5 rounded-xl border border-rose-300 whitespace-nowrap">
+        <button onclick="deleteCurrentPage()" class="bg-rose-600 hover:bg-rose-500 active:scale-95 text-white text-[11px] font-black px-2.5 py-1.5 rounded-xl border border-rose-300 whitespace-nowrap">
           🗑️ 頁削除
         </button>
       </div>
@@ -193,7 +350,7 @@
       <button id="parrotBtn"
         aria-label="オウム返しボタン"
         style="transform: translate(-50%, -50%);"
-        class="absolute top-1/2 left-1/2 z-20 w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-red-600 hover:bg-red-500 border-[5px] border-neutral-950 flex flex-col items-center justify-center text-white cursor-pointer select-none transition-colors">
+        class="absolute top-1/2 left-1/2 z-20 w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-red-600 hover:bg-red-500 border-[5px] border-neutral-950 flex flex-col items-center justify-center text-white cursor-pointer select-none transition-colors shadow-lg">
         <span id="parrotIcon" class="text-base sm:text-lg leading-none">🦜</span>
         <span id="parrotLabel" class="text-[8px] font-black tracking-tighter mt-0.5 leading-none">復唱</span>
         <span id="parrotPitchBadge" class="mt-0.5 px-1.5 py-[1px] rounded-full bg-black/85 text-amber-300 text-[8px] font-black leading-none">高音早</span>
@@ -202,7 +359,7 @@
 
     <!-- 操作ガイド -->
     <p class="text-[10px] text-center text-neutral-300 font-bold tracking-tight">
-      【長押し:録音】｜【🔴中央:復唱 / 2回押し:高音早・ジャイアン切替】
+      【上:再生 / 2回ループ / 長押し録音 / 右上倍率タップで1.0x】｜【下:🔊音量 ＆ ⚡速度】
     </p>
 
     <!-- フッター：ステータス ＆ データ保存・復元・クリア -->
@@ -248,17 +405,29 @@
   </div>
 
   <script>
+    // スプラッシュ（起動画面）制御：約2.1秒後に上品にフェードアウト
+    let splashTimer = null;
+    function dismissSplashScreen() {
+      const splash = document.getElementById('splashScreen');
+      if (!splash || splash.classList.contains('is-hidden')) return;
+      if (splashTimer) {
+        clearTimeout(splashTimer);
+        splashTimer = null;
+      }
+      splash.classList.add('is-hidden');
+      setTimeout(() => {
+        if (splash && splash.parentNode) splash.style.display = 'none';
+      }, 700);
+    }
+    splashTimer = setTimeout(dismissSplashScreen, 2100);
+
     const DB_NAME = 'VoiceSamplerDB';
     const STORE_NAME = 'samplerState';
     const DB_KEY = 'mainData';
     const MAX_PAGES = 3;
 
-    // パッドスライダーの操作モード（'volume' | 'speed'）
-    let sliderMode = 'volume';
+    let isGlobalPaused = false;
 
-    // ==========================================
-    // URLの出ないシンプル太字モーダル関数
-    // ==========================================
     function showSimpleConfirm(message = '削除しますか？', okLabel = 'はい', okColorClass = 'bg-rose-600 hover:bg-rose-500 border-rose-300') {
       return new Promise((resolve) => {
         const backdrop = document.getElementById('customModalBackdrop');
@@ -350,7 +519,6 @@
       });
     }
 
-    // 2段階のクリア復唱モード（①クリア高音ちょい早・②クリア・ジャイアン風／どちらもエコーなし）
     const PARROT_MODES = [
       {
         id: 'clear_high_fast',
@@ -467,13 +635,13 @@
             normalizeAllPagePadTitles(appState.pages);
           }
           updateParrotModeUI();
-          updateSliderModeButtonUI();
+          updateGlobalPauseUI();
           renderAll();
           globalStatus.innerText = "待機中（自動保存ON）";
         };
       } catch (e) {
         updateParrotModeUI();
-        updateSliderModeButtonUI();
+        updateGlobalPauseUI();
         renderAll();
         globalStatus.innerText = "待機中...";
       }
@@ -488,28 +656,109 @@
       if (badgeEl) badgeEl.innerText = mode.label;
     }
 
-    function updateSliderModeButtonUI() {
-      const btn = document.getElementById('sliderModeBtn');
-      if (!btn) return;
-      if (sliderMode === 'volume') {
-        btn.className = "shrink-0 bg-neutral-800 hover:bg-neutral-700 active:scale-95 text-white border border-neutral-500 px-2 py-1 rounded-xl text-[10px] font-black whitespace-nowrap transition";
-        btn.innerText = "🔊 音量操作中";
+    function updateGlobalPauseUI() {
+      const btn = document.getElementById('globalPauseBtn');
+      const iconEl = document.getElementById('globalPauseIcon');
+      const textEl = document.getElementById('globalPauseText');
+      if (!btn || !iconEl || !textEl) return;
+
+      if (isGlobalPaused) {
+        btn.className = "col-span-3 bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-black border-2 border-white py-1.5 px-1 rounded-2xl text-[11px] font-black flex items-center justify-center gap-0.5 transition shadow animate-pulse";
+        iconEl.innerText = "▶️";
+        textEl.innerText = "再開";
       } else {
-        btn.className = "shrink-0 bg-violet-600 hover:bg-violet-500 active:scale-95 text-white border border-violet-200 px-2 py-1 rounded-xl text-[10px] font-black whitespace-nowrap transition";
-        btn.innerText = "⚡ 速度操作中";
+        btn.className = "col-span-3 bg-amber-400 hover:bg-amber-300 active:scale-95 text-black border-2 border-white py-1.5 px-1 rounded-2xl text-[11px] font-black flex items-center justify-center gap-0.5 transition shadow";
+        iconEl.innerText = "⏸️";
+        textEl.innerText = "一時停止";
       }
     }
 
-    function toggleSliderMode() {
-      sliderMode = sliderMode === 'volume' ? 'speed' : 'volume';
-      updateSliderModeButtonUI();
-      renderPads();
-      if (sliderMode === 'speed') {
-        globalStatus.innerText = "⚡ 速度モード：各パッドのスライダーで再生速度(0.5x〜2.0x)を変更できます";
+    async function toggleGlobalPause() {
+      initAudioContext(false);
+      if (!isGlobalPaused) {
+        if (audioCtx.state === 'running') {
+          await audioCtx.suspend();
+        }
+        isGlobalPaused = true;
+        updateGlobalPauseUI();
+        globalStatus.innerText = "⏸️ 全体の再生を一時停止しました";
       } else {
-        globalStatus.innerText = "🔊 音量モード：各パッドのスライダーで音量を変更できます";
+        if (audioCtx.state === 'suspended') {
+          await audioCtx.resume();
+        }
+        isGlobalPaused = false;
+        updateGlobalPauseUI();
+        globalStatus.innerText = "▶️ 全体の再生を再開しました";
       }
+      if (navigator.vibrate) navigator.vibrate(30);
+    }
+
+    async function confirmAndResetAll() {
+      initAudioContext(false);
+      const wasPausedBefore = isGlobalPaused;
+
+      if (!isGlobalPaused) {
+        if (audioCtx && audioCtx.state === 'running') {
+          await audioCtx.suspend();
+        }
+        isGlobalPaused = true;
+        updateGlobalPauseUI();
+      }
+      globalStatus.innerText = "⏸️ 一時停止中（全リセット確認）";
       if (navigator.vibrate) navigator.vibrate(25);
+
+      const ok = await showSimpleConfirm('全リセットしますか？');
+
+      if (!ok) {
+        if (!wasPausedBefore) {
+          if (audioCtx && audioCtx.state === 'suspended') {
+            await audioCtx.resume();
+          }
+          isGlobalPaused = false;
+          updateGlobalPauseUI();
+          globalStatus.innerText = "▶️ 再生を再開しました";
+        } else {
+          globalStatus.innerText = "全リセットをキャンセルしました";
+        }
+        return;
+      }
+
+      stopAllActiveLoops();
+      Object.keys(activeOneShots).forEach(k => {
+        try { activeOneShots[k].source.stop(); } catch (e) {}
+      });
+      activeOneShots = {};
+
+      if (parrotSourceNode) {
+        try { parrotSourceNode.stop(); } catch (e) {}
+        parrotSourceNode = null;
+      }
+      if (parrotDelayTimer) {
+        clearTimeout(parrotDelayTimer);
+        parrotDelayTimer = null;
+      }
+
+      appState.pages.forEach(page => {
+        page.pads.forEach(pad => {
+          pad.volume = 1.0;
+          pad.speed = 1.0;
+        });
+      });
+
+      const masterSlider = document.getElementById('masterVolume');
+      if (masterSlider) masterSlider.value = 1;
+      changeMasterVolume(1);
+
+      if (audioCtx && audioCtx.state === 'suspended') {
+        await audioCtx.resume();
+      }
+      isGlobalPaused = false;
+      updateGlobalPauseUI();
+
+      saveState();
+      renderAll();
+      globalStatus.innerText = "🔄 すべての再生・音量・速度を全リセットしました！";
+      if (navigator.vibrate) navigator.vibrate([30, 40, 30]);
     }
 
     async function saveOrShareFile(blob, filename, titleText) {
@@ -678,7 +927,7 @@
     const padsContainer = document.getElementById('padsContainer');
     const globalStatus = document.getElementById('globalStatus');
 
-    function initAudioContext() {
+    function initAudioContext(autoResume = true) {
       if (!audioCtx) {
         audioCtx = new AudioContext();
         masterGainNode = audioCtx.createGain();
@@ -686,11 +935,17 @@
         masterGainNode.connect(audioCtx.destination);
         masterGainNode.connect(masterDestination);
       }
-      if (audioCtx.state === 'suspended') audioCtx.resume();
+      if (autoResume && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+        if (isGlobalPaused) {
+          isGlobalPaused = false;
+          updateGlobalPauseUI();
+        }
+      }
     }
 
     function changeMasterVolume(val) {
-      initAudioContext();
+      initAudioContext(false);
       if (masterGainNode) masterGainNode.gain.setValueAtTime(parseFloat(val), audioCtx.currentTime);
       document.getElementById('masterVolText').innerText = Math.round(val * 100) + '%';
     }
@@ -731,14 +986,13 @@
         if (activeOneShots[loopKey] && activeOneShots[loopKey].source && audioCtx) {
           activeOneShots[loopKey].source.playbackRate.setValueAtTime(numVal, audioCtx.currentTime);
         }
-        const badgeEl = document.getElementById(`pad-speed-badge-${id}`);
-        if (badgeEl) {
-          if (Math.abs(numVal - 1.0) < 0.01) {
-            badgeEl.classList.add('hidden');
-          } else {
-            badgeEl.classList.remove('hidden');
-            badgeEl.innerText = `${numVal.toFixed(1)}x`;
-          }
+        const speedPill = document.getElementById(`pad-speed-pill-${id}`);
+        if (speedPill) {
+          const isCustom = Math.abs(numVal - 1.0) >= 0.01;
+          speedPill.innerText = `${numVal.toFixed(1)}x`;
+          speedPill.className = isCustom
+            ? "z-20 text-[9px] font-mono font-black px-1 py-0.5 rounded bg-violet-700 text-white leading-none"
+            : "z-20 text-[9px] font-mono font-black px-1 py-0.5 rounded bg-black/15 text-black leading-none";
         }
         globalStatus.innerText = `⚡ ${pad.title} 速度: ${numVal.toFixed(2)}倍`;
       }
@@ -747,7 +1001,8 @@
     function resetPadSpeed(id, e) {
       if (e) e.stopPropagation();
       changePadSpeed(id, 1.0, e);
-      renderPads();
+      const sliderEl = document.getElementById(`pad-speed-slider-${id}`);
+      if (sliderEl) sliderEl.value = 1.0;
       if (navigator.vibrate) navigator.vibrate(20);
     }
 
@@ -910,9 +1165,6 @@
 
     initRecorder();
 
-    // ==========================================
-    // 高精細・4倍オーバーラップOLAピッチシフター
-    // ==========================================
     function createPitchShiftedBuffer(ctx, inputBuffer, pitchRatio) {
       const numChannels = inputBuffer.numberOfChannels;
       const length = inputBuffer.length;
@@ -956,9 +1208,6 @@
       return outputBuffer;
     }
 
-    // ==========================================
-    // ど真ん中・赤丸ボタン（クリア高音ちょい早 ／ クリア・ジャイアン風）
-    // ==========================================
     let parrotRecorder = null;
     let parrotChunks = [];
     let isParrotRecording = false;
@@ -1009,7 +1258,7 @@
 
       const startParrotRec = async () => {
         if (isParrotRecording) return;
-        initAudioContext();
+        initAudioContext(true);
         isParrotCanceled = false;
 
         if (parrotDelayTimer) {
@@ -1177,7 +1426,7 @@
         parrotTapTimer = setTimeout(() => {
           parrotTapCount = 0;
           startParrotRec();
-        }, 230);
+        }, 220);
       };
 
       const onUp = (e) => {
@@ -1231,7 +1480,7 @@
     }
 
     function toggleAudioRecording() {
-      initAudioContext();
+      initAudioContext(true);
       const btn = document.getElementById('audioRecBtn');
       if (!isMasterRecording) {
         try {
@@ -1297,7 +1546,6 @@
       const pageIdx = appState.currentPageIndex;
       const pageNumber = pageIdx + 1;
       const pads = getCurrentPads();
-      const isSpeedMode = sliderMode === 'speed';
 
       padsContainer.innerHTML = pads.map(pad => {
         const hasAudio = pad.audioBase64 !== null;
@@ -1320,53 +1568,70 @@
 
         return `
           <div id="pad-${pad.id}" 
-            class="aspect-square rounded-2xl p-1.5 sm:p-2 flex flex-col justify-between items-center transition-colors duration-100 cursor-pointer select-none border-2 relative ${stateClasses}">
+            class="aspect-[4/4.6] rounded-2xl p-1 sm:p-1.5 flex flex-col justify-between items-center transition-colors duration-100 cursor-pointer select-none border-2 relative ${stateClasses}">
             
-            <div class="w-full flex justify-between items-center pointer-events-none gap-0.5">
-              <span class="text-[10px] font-black px-1.5 py-0.5 rounded-md ${hasAudio ? 'bg-black text-amber-300' : 'bg-neutral-200 text-black'}">${padCode}</span>
-              <div class="flex items-center gap-0.5">
-                <span id="pad-speed-badge-${pad.id}" class="${(hasAudio && isCustomSpeed) ? '' : 'hidden'} text-[9px] font-mono font-black px-1 py-0.2 rounded bg-violet-700 text-white leading-tight">${speedVal.toFixed(1)}x</span>
-                ${pad.isLocked ? '<span class="text-xs leading-none">🔒</span>' : ''}
-                ${isLooping 
-                  ? '<span class="w-2.5 h-2.5 rounded-full bg-black animate-ping"></span>' 
-                  : hasAudio 
-                    ? '<span class="w-2.5 h-2.5 rounded-full bg-black"></span>' 
-                    : '<span class="w-2 h-2 rounded-full bg-neutral-300"></span>'}
+            <!-- 上半分：再生・録音トリガー専用エリア -->
+            <div class="w-full flex-1 flex flex-col justify-between">
+              <div class="w-full flex justify-between items-center gap-0.5">
+                <span class="text-[9px] font-black px-1 py-0.5 rounded leading-none pointer-events-none ${hasAudio ? 'bg-black text-amber-300' : 'bg-neutral-200 text-black'}">${padCode}</span>
+                
+                <div class="flex items-center gap-0.5">
+                  ${hasAudio ? `
+                    <button id="pad-speed-pill-${pad.id}" 
+                      onmousedown="event.stopPropagation()" 
+                      ontouchstart="event.stopPropagation()" 
+                      ontouchend="event.stopPropagation()" 
+                      onclick="resetPadSpeed(${pad.id}, event)" 
+                      title="タップで1.0xに戻す"
+                      class="z-20 text-[9px] font-mono font-black px-1 py-0.5 rounded leading-none ${isCustomSpeed ? 'bg-violet-700 text-white' : 'bg-black/15 text-black'}">
+                      ${speedVal.toFixed(1)}x
+                    </button>
+                  ` : ''}
+                  ${pad.isLocked ? '<span class="text-[11px] leading-none pointer-events-none">🔒</span>' : ''}
+                  ${isLooping 
+                    ? '<span class="w-2 h-2 rounded-full bg-black animate-ping pointer-events-none"></span>' 
+                    : hasAudio 
+                      ? '<span class="w-2 h-2 rounded-full bg-black pointer-events-none"></span>' 
+                      : '<span class="w-2 h-2 rounded-full bg-neutral-300 pointer-events-none"></span>'}
+                </div>
+              </div>
+
+              <div class="text-center leading-none w-full px-0.5 my-auto pointer-events-none">
+                <span id="pad-label-${pad.id}" class="text-[11px] sm:text-xs font-black tracking-tight block w-full truncate text-black">
+                  ${pad.title}
+                </span>
+                ${!hasAudio ? `<span class="text-[8px] font-mono font-extrabold block mt-0.5 text-neutral-500">空き</span>` : ''}
               </div>
             </div>
 
-            <div class="text-center leading-tight w-full px-0.5 pointer-events-none">
-              <span id="pad-label-${pad.id}" class="text-xs sm:text-sm font-black tracking-tight block w-full truncate text-black">
-                ${pad.title}
-              </span>
-              <span id="pad-sub-${pad.id}" class="text-[9px] font-mono font-extrabold block mt-0.5 ${hasAudio ? 'text-neutral-900' : 'text-neutral-500'}">
-                ${pad.date ? pad.date : '空き'}
-              </span>
-            </div>
-
+            <!-- 下半分：音量・速度どちらもフル幅の大型スライダー -->
             ${hasAudio ? `
-              <div class="w-full px-0.5 py-0.5 z-20 slider-zone flex flex-col items-center gap-0.5" 
+              <div class="w-full z-20 slider-zone bg-black/10 rounded-xl px-1.5 py-1.5 flex flex-col gap-2 mt-0.5" 
                 onmousedown="event.stopPropagation()" 
                 ontouchstart="event.stopPropagation()" 
                 ontouchmove="event.stopPropagation()" 
                 ontouchend="event.stopPropagation()" 
                 onclick="event.stopPropagation()">
-                ${isSpeedMode ? `
-                  <div class="w-full flex items-center justify-between px-0.5">
-                    <span class="text-[8px] font-black text-violet-950">⚡速度</span>
-                    <button onclick="resetPadSpeed(${pad.id}, event)" class="text-[8px] font-black bg-black/80 text-white px-1 rounded">1.0x</button>
-                  </div>
-                  <input type="range" min="0.5" max="2.0" step="0.05" value="${speedVal}" 
-                    oninput="changePadSpeed(${pad.id}, this.value, event)" 
-                    class="pad-slider-speed w-full h-2 bg-violet-950/30 rounded-lg cursor-pointer block">
-                ` : `
-                  <input type="range" min="0" max="1" step="0.05" value="${pad.volume !== undefined ? pad.volume : 1.0}" 
+                
+                <!-- 1本目：🔊 音量スライダー -->
+                <div class="w-full flex items-center gap-1">
+                  <span class="text-[9px] leading-none shrink-0">🔊</span>
+                  <input type="range" id="pad-vol-slider-${pad.id}" min="0" max="1" step="0.05" value="${pad.volume !== undefined ? pad.volume : 1.0}" 
                     oninput="changePadVolume(${pad.id}, this.value, event)" 
-                    class="pad-slider w-full h-2 bg-black/25 rounded-lg cursor-pointer block">
-                `}
+                    class="pad-slider w-full cursor-pointer block">
+                </div>
+
+                <!-- 2本目：⚡ 速度スライダー（音量とまったく同じ長さ） -->
+                <div class="w-full flex items-center gap-1">
+                  <span class="text-[9px] leading-none shrink-0">⚡</span>
+                  <input type="range" id="pad-speed-slider-${pad.id}" min="0.5" max="2.0" step="0.05" value="${speedVal}" 
+                    oninput="changePadSpeed(${pad.id}, this.value, event)" 
+                    class="pad-slider-speed w-full cursor-pointer block">
+                </div>
+
               </div>
             ` : `
-              <div class="w-full text-center pointer-events-none">
+              <div class="w-full text-center pointer-events-none pb-1">
                 <span class="text-[9px] font-extrabold text-neutral-600">長押し録音</span>
               </div>
             `}
@@ -1394,7 +1659,7 @@
         const handleTouchStart = (e) => {
           if (isSliderTarget(e.target)) return;
           e.preventDefault();
-          initAudioContext();
+          initAudioContext(true);
           isHolding = true;
           swipeMode = null;
           startX = e.touches ? e.touches[0].clientX : e.clientX;
@@ -1423,7 +1688,7 @@
           const diffX = currentX - startX;
           const diffY = currentY - startY;
 
-          if (Math.abs(diffX) > 45 && Math.abs(diffX) > Math.abs(diffY) * 1.3) {
+          if (Math.abs(diffX) > 55 && Math.abs(diffX) > Math.abs(diffY) * 1.4) {
             if (recordingTarget) return;
             clearTimeout(holdTimeout);
             tapCount = 0;
@@ -1433,7 +1698,7 @@
             return;
           }
 
-          if (diffY > 38 && Math.abs(diffY) > Math.abs(diffX)) {
+          if (diffY > 44 && Math.abs(diffY) > Math.abs(diffX)) {
             if (pad.isLocked) {
               globalStatus.innerText = `🔒 「${pad.title}」はロック中のため削除できません`;
               return;
@@ -1455,7 +1720,7 @@
             if (labelEl) labelEl.innerText = '🗑️ 削除';
             globalStatus.innerText = `🗑️ 指を離すと削除確認が開きます`;
           } 
-          else if (diffY < -38 && Math.abs(diffY) > Math.abs(diffX)) {
+          else if (diffY < -44 && Math.abs(diffY) > Math.abs(diffX)) {
             swipeMode = 'lock';
             clearTimeout(holdTimeout);
             tapCount = 0;
@@ -1528,7 +1793,7 @@
               tapCount = 0;
               if (finalCount === 1) playPadAudio(pageIdx, pad.id);
               else if (finalCount === 2) toggleLoopPadAudio(pageIdx, pad.id);
-            }, 280);
+            }, 210);
           }
         };
 
@@ -1603,7 +1868,7 @@
         return;
       }
       try {
-        initAudioContext();
+        initAudioContext(true);
         const buffer = await getAudioBuffer(pad.audioBase64);
         const source = audioCtx.createBufferSource();
         source.buffer = buffer;
@@ -1643,7 +1908,7 @@
       if (!pad || !pad.audioBase64) return;
 
       try {
-        initAudioContext();
+        initAudioContext(true);
         const buffer = await getAudioBuffer(pad.audioBase64);
 
         const playLoop = () => {
