@@ -31,10 +31,14 @@
       font-family: 'Cormorant Garamond', serif;
     }
 
-    /* リッチなスプラッシュ（タイトル）画面用アニメーション */
+    /* リッチなスプラッシュ（タイトル）画面用アニメーション（5秒表示向け調整） */
     @keyframes splash-emblem-in {
       0% { opacity: 0; transform: scale(0.86) translateY(8px); }
       100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes ribbon-draw {
+      0% { stroke-dashoffset: 320; opacity: 0.2; }
+      100% { stroke-dashoffset: 0; opacity: 1; }
     }
     @keyframes splash-text-in {
       0% { opacity: 0; letter-spacing: 0.28em; filter: blur(4px); }
@@ -44,33 +48,40 @@
       0% { width: 0%; opacity: 0; }
       100% { width: 100%; opacity: 1; }
     }
-    @keyframes luxury-shimmer {
+    @keyframes luxury-shimmer-5s {
       0% { transform: translateX(-140%) skewX(-25deg); }
-      100% { transform: translateX(240%) skewX(-25deg); }
+      38% { transform: translateX(260%) skewX(-25deg); }
+      52% { transform: translateX(-140%) skewX(-25deg); }
+      92%, 100% { transform: translateX(260%) skewX(-25deg); }
     }
     @keyframes ambient-glow {
       0%, 100% { opacity: 0.45; transform: scale(1); }
-      50% { opacity: 0.75; transform: scale(1.06); }
+      50% { opacity: 0.78; transform: scale(1.06); }
     }
 
     .splash-emblem-anim {
-      animation: splash-emblem-in 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: splash-emblem-in 1.0s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .ribbon-stroke-anim {
+      stroke-dasharray: 320;
+      stroke-dashoffset: 320;
+      animation: ribbon-draw 1.5s cubic-bezier(0.22, 1, 0.36, 1) 0.2s forwards;
     }
     .splash-title-anim {
-      animation: splash-text-in 0.95s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
+      animation: splash-text-in 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both;
     }
     .splash-line-anim {
-      animation: splash-line-grow 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.35s both;
+      animation: splash-line-grow 1.3s cubic-bezier(0.22, 1, 0.36, 1) 0.45s both;
     }
     .splash-shimmer-bar {
-      animation: luxury-shimmer 1.6s ease-in-out 0.45s forwards;
+      animation: luxury-shimmer-5s 4.2s ease-in-out 0.6s forwards;
     }
     .splash-ambient {
-      animation: ambient-glow 2.4s ease-in-out infinite;
+      animation: ambient-glow 2.5s ease-in-out infinite;
     }
 
     #splashScreen {
-      transition: opacity 0.65s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.65s;
+      transition: opacity 0.75s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.75s;
     }
     #splashScreen.is-hidden {
       opacity: 0;
@@ -211,20 +222,72 @@
 </head>
 <body class="bg-black text-white flex items-center justify-center p-2 sm:p-3 select-none">
 
-  <!-- 起動画面：リッチで上品な高級タイトルスプラッシュ（約2秒表示・タップで即スキップ可） -->
+  <!-- 起動画面：案B「一筆書きゴールドリボンでYとXとループを描く高級ロゴ」スプラッシュ（5秒表示・タップで即スキップ可） -->
   <div id="splashScreen" onclick="dismissSplashScreen()" class="fixed inset-0 z-50 bg-[#050506] flex flex-col items-center justify-center p-6 overflow-hidden cursor-pointer">
     <div class="splash-ambient absolute w-80 h-80 sm:w-96 sm:h-96 rounded-full bg-gradient-to-tr from-amber-500/15 via-yellow-200/10 to-transparent blur-3xl pointer-events-none"></div>
     <div class="absolute inset-4 sm:inset-8 border border-amber-200/15 rounded-3xl pointer-events-none"></div>
     <div class="absolute inset-5 sm:inset-9 border border-amber-200/5 rounded-[20px] pointer-events-none"></div>
 
     <div class="relative z-10 flex flex-col items-center text-center max-w-xs w-full">
-      <div class="splash-emblem-anim relative w-20 h-20 sm:w-24 sm:h-24 rounded-full p-[1.5px] bg-gradient-to-b from-amber-100 via-amber-400/80 to-amber-900/40 shadow-[0_12px_40px_rgba(245,158,11,0.22)] mb-6">
-        <div class="w-full h-full rounded-full bg-gradient-to-b from-neutral-900 via-[#0a0a0c] to-black flex items-center justify-center relative overflow-hidden">
-          <div class="absolute inset-0 bg-[radial-gradient(circle_at_30%_25%,rgba(253,230,138,0.18),transparent_60%)]"></div>
-          <svg viewBox="0 0 24 24" class="w-10 h-10 sm:w-11 sm:h-11 text-amber-200 drop-shadow-[0_2px_8px_rgba(251,191,36,0.45)]" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
-            <circle cx="12" cy="12" r="9.5" stroke="rgba(253,230,138,0.25)" stroke-width="0.8"/>
-            <path d="M12 3.5v17M6.2 6.2l11.6 11.6M17.8 6.2L6.2 17.8"/>
-            <circle cx="12" cy="12" r="2.3" fill="#070708" stroke="#fde68a" stroke-width="1.4"/>
+      <!-- 案B：一筆書きゴールドリボン Y × X × 無限ループ紋章 -->
+      <div class="splash-emblem-anim relative w-24 h-24 sm:w-28 sm:h-28 rounded-full p-[1.5px] bg-gradient-to-b from-amber-100 via-amber-400/75 to-amber-900/40 shadow-[0_14px_45px_rgba(245,158,11,0.25)] mb-6">
+        <div class="w-full h-full rounded-full bg-gradient-to-b from-neutral-900 via-[#09090b] to-black flex items-center justify-center relative overflow-hidden">
+          <div class="absolute inset-0 bg-[radial-gradient(circle_at_30%_25%,rgba(253,230,138,0.18),transparent_62%)]"></div>
+          <svg viewBox="0 0 100 100" class="w-16 h-16 sm:w-[72px] sm:h-[72px] drop-shadow-[0_3px_10px_rgba(251,191,36,0.45)]" fill="none">
+            <defs>
+              <linearGradient id="yamaxGoldRibbonSplash" x1="15" y1="15" x2="85" y2="85" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#fffbeb"/>
+                <stop offset="30%" stop-color="#fde68a"/>
+                <stop offset="65%" stop-color="#f59e0b"/>
+                <stop offset="100%" stop-color="#b45309"/>
+              </linearGradient>
+              <linearGradient id="yamaxGoldHighlightSplash" x1="85" y1="15" x2="15" y2="85" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9"/>
+                <stop offset="50%" stop-color="#fef3c7" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="#d97706" stop-opacity="0.8"/>
+              </linearGradient>
+            </defs>
+
+            <circle cx="50" cy="50" r="44" stroke="rgba(253,230,138,0.22)" stroke-width="0.9"/>
+            <circle cx="50" cy="50" r="40.5" stroke="rgba(253,230,138,0.1)" stroke-width="0.6" stroke-dasharray="2 3"/>
+
+            <path class="ribbon-stroke-anim"
+              d="M 29 22
+                 C 37 33, 45 43, 50 49
+                 C 58 58, 69 72, 75 78
+                 C 83 71, 86 58, 79 49
+                 C 73 41, 61 44, 50 51
+                 C 39 58, 27 61, 21 53
+                 C 14 44, 17 31, 25 24
+                 C 31 30, 42 42, 50 49
+                 C 55 43, 63 33, 71 22"
+              stroke="url(#yamaxGoldRibbonSplash)"
+              stroke-width="4.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"/>
+
+            <path class="ribbon-stroke-anim"
+              d="M 29 22
+                 C 37 33, 45 43, 50 49
+                 C 58 58, 69 72, 75 78
+                 C 83 71, 86 58, 79 49
+                 C 73 41, 61 44, 50 51
+                 C 39 58, 27 61, 21 53
+                 C 14 44, 17 31, 25 24
+                 C 31 30, 42 42, 50 49
+                 C 55 43, 63 33, 71 22"
+              stroke="url(#yamaxGoldHighlightSplash)"
+              stroke-width="1.1"
+              stroke-linecap="round"
+              stroke-linejoin="round"/>
+
+            <path class="ribbon-stroke-anim"
+              d="M 50 51 C 42 60, 33 71, 27 78"
+              stroke="url(#yamaxGoldRibbonSplash)"
+              stroke-width="4.2"
+              stroke-linecap="round"/>
+
+            <polygon points="50,46.2 53.6,50 50,53.8 46.4,50" fill="#09090b" stroke="#fffbeb" stroke-width="1.3"/>
           </svg>
         </div>
       </div>
@@ -259,10 +322,28 @@
     <header class="text-center space-y-1.5">
       <div class="px-1 flex items-center justify-between gap-1.5">
         <div class="flex items-center gap-2 min-w-0">
-          <div class="w-6 h-6 rounded-full border-[1.5px] border-amber-300/90 bg-gradient-to-b from-neutral-800 to-black flex items-center justify-center shrink-0 shadow-[0_0_8px_rgba(251,191,36,0.3)]">
-            <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 text-amber-300" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-              <path d="M12 3v18M6.5 6.5l11 11M17.5 6.5l-11 11"/>
-              <circle cx="12" cy="12" r="2.2" fill="#000000"/>
+          <!-- ヘッダー用コンパクト紋章：案B（一筆書きゴールドリボン Y×X×∞） -->
+          <div class="w-7 h-7 rounded-full border-[1.5px] border-amber-300/90 bg-gradient-to-b from-neutral-800 to-black flex items-center justify-center shrink-0 shadow-[0_0_10px_rgba(251,191,36,0.32)]">
+            <svg viewBox="0 0 100 100" class="w-5 h-5" fill="none">
+              <defs>
+                <linearGradient id="yamaxGoldRibbonHeader" x1="15" y1="15" x2="85" y2="85" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#fffbeb"/>
+                  <stop offset="45%" stop-color="#fde68a"/>
+                  <stop offset="100%" stop-color="#d97706"/>
+                </linearGradient>
+              </defs>
+              <path
+                d="M 28 21 C 37 33, 45 43, 50 49 C 58 58, 69 72, 76 79 C 84 71, 87 58, 80 48 C 73 40, 61 44, 50 51 C 39 58, 27 62, 20 53 C 13 44, 16 30, 24 23 C 31 30, 42 42, 50 49 C 55 43, 63 33, 72 21"
+                stroke="url(#yamaxGoldRibbonHeader)"
+                stroke-width="6.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"/>
+              <path
+                d="M 50 51 C 42 60, 33 71, 26 79"
+                stroke="url(#yamaxGoldRibbonHeader)"
+                stroke-width="6.2"
+                stroke-linecap="round"/>
+              <polygon points="50,45.5 54.5,50 50,54.5 45.5,50" fill="#000000" stroke="#fffbeb" stroke-width="2"/>
             </svg>
           </div>
           <div class="flex items-baseline gap-1.5 min-w-0">
@@ -395,7 +476,7 @@
   </div>
 
   <script>
-    // スプラッシュ（起動画面）制御：約2.1秒後に上品にフェードアウト
+    // スプラッシュ（起動画面）制御：5秒後に上品にフェードアウト（タップで即スキップ可）
     let splashTimer = null;
     function dismissSplashScreen() {
       const splash = document.getElementById('splashScreen');
@@ -407,9 +488,9 @@
       splash.classList.add('is-hidden');
       setTimeout(() => {
         if (splash && splash.parentNode) splash.style.display = 'none';
-      }, 700);
+      }, 800);
     }
-    splashTimer = setTimeout(dismissSplashScreen, 2100);
+    splashTimer = setTimeout(dismissSplashScreen, 5000);
 
     const DB_NAME = 'VoiceSamplerDB';
     const STORE_NAME = 'samplerState';
@@ -419,7 +500,6 @@
     let isGlobalPaused = false;
     let saveDebounceTimer = null;
 
-    // ブラウザ対応に合わせた安全なMediaRecorder生成ヘルパー
     function createSafeMediaRecorder(stream) {
       if (typeof MediaRecorder === 'undefined') return null;
       const candidates = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/aac'];
@@ -618,7 +698,6 @@
       }
     }
 
-    // スライダー連続操作時の負荷軽減用デバウンス保存
     function saveStateDebounced(delay = 300) {
       if (saveDebounceTimer) clearTimeout(saveDebounceTimer);
       saveDebounceTimer = setTimeout(() => {
