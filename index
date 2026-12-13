@@ -1,0 +1,1721 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>YAMAX | 16-PAD SAMPLER</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@800;900&display=swap" rel="stylesheet">
+  <style>
+    html, body {
+      width: 100%;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior: none;
+      touch-action: manipulation;
+      background-color: #000000;
+    }
+
+    /* YAMAHAの楽器ロゴ風 YAMAX ブランドフォント */
+    .yamax-logo-font {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      transform: scaleY(0.92);
+      display: inline-block;
+    }
+
+    @keyframes recording-pulse {
+      0% { transform: scale(0.98); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.95); }
+      70% { transform: scale(1.01); box-shadow: 0 0 0 12px rgba(239, 68, 68, 0); }
+      100% { transform: scale(0.98); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+    .is-recording {
+      animation: recording-pulse 1s infinite;
+      background-color: #ef4444 !important;
+      border-color: #ffffff !important;
+      color: #ffffff !important;
+    }
+    .is-recording span { color: #ffffff !important; }
+
+    @keyframes parrot-pulse {
+      0%, 100% { transform: translate(-50%, -50%) scale(0.98); }
+      50% { transform: translate(-50%, -50%) scale(1.04); }
+    }
+    .parrot-recording {
+      animation: parrot-pulse 0.8s infinite !important;
+      background-color: #ff1e1e !important;
+    }
+
+    @keyframes parrot-wait {
+      0%, 100% { transform: translate(-50%, -50%) scale(0.99); }
+      50% { transform: translate(-50%, -50%) scale(1.03); }
+    }
+    .parrot-waiting {
+      animation: parrot-wait 0.4s infinite !important;
+      background-color: #eab308 !important;
+      color: #000000 !important;
+    }
+
+    @keyframes parrot-speak {
+      0%, 100% { transform: translate(-50%, -50%) rotate(-4deg); }
+      50% { transform: translate(-50%, -50%) rotate(4deg); }
+    }
+    .parrot-speaking {
+      animation: parrot-speak 0.22s infinite !important;
+      background-color: #f97316 !important;
+    }
+
+    @keyframes loop-glow {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.9); }
+      70% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+    .is-looping {
+      animation: loop-glow 1.2s infinite;
+      background-color: #10b981 !important;
+      border-color: #ffffff !important;
+      color: #000000 !important;
+    }
+
+    .is-deleting {
+      background-color: #e11d48 !important;
+      border-color: #ffffff !important;
+      color: #ffffff !important;
+      transform: translateY(4px) scale(0.96);
+    }
+    .is-deleting span { color: #ffffff !important; }
+
+    .is-locking {
+      background-color: #0284c7 !important;
+      border-color: #ffffff !important;
+      color: #ffffff !important;
+      transform: translateY(-4px) scale(0.96);
+    }
+    .is-locking span { color: #ffffff !important; }
+
+    .pad-slider {
+      accent-color: #000000;
+      touch-action: pan-x;
+    }
+    .pad-slider-speed {
+      accent-color: #7c3aed;
+      touch-action: pan-x;
+    }
+    .master-slider {
+      accent-color: #ffffff;
+    }
+  </style>
+</head>
+<body class="bg-black text-white flex items-center justify-center p-2 sm:p-3 select-none">
+
+  <div id="appWrapper" class="w-full max-w-md flex flex-col justify-center gap-1.5 sm:gap-2 my-auto">
+
+    <!-- ヘッダー ＆ マスター音量・収録コントロール -->
+    <header class="text-center space-y-1.5">
+      <div class="px-1 flex items-center justify-between gap-1.5">
+        <!-- YAMAHA楽器機風の YAMAX ブランドエンブレム -->
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-6 h-6 rounded-full border-[1.5px] border-amber-300/90 bg-gradient-to-b from-neutral-800 to-black flex items-center justify-center shrink-0 shadow-[0_0_8px_rgba(251,191,36,0.3)]">
+            <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 text-amber-300" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <path d="M12 3v18M6.5 6.5l11 11M17.5 6.5l-11 11"/>
+              <circle cx="12" cy="12" r="2.2" fill="#000000"/>
+            </svg>
+          </div>
+          <div class="flex items-baseline gap-1.5 min-w-0">
+            <h1 class="yamax-logo-font text-lg sm:text-xl bg-gradient-to-b from-white via-neutral-100 to-neutral-400 bg-clip-text text-transparent drop-shadow-[0_1px_1px_rgba(255,255,255,0.25)]">
+              YAMAX
+            </h1>
+            <span class="text-[8px] font-mono font-extrabold tracking-widest text-amber-300/90 uppercase hidden xs:inline">SP-16</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="exportAllJson()" class="bg-amber-400 hover:bg-amber-300 active:scale-95 text-black text-[11px] font-black px-2.5 py-1 rounded-full border border-white">
+            💾 データ保存
+          </button>
+          <span id="pageCountBadge" class="text-[10px] font-black bg-white text-black px-2 py-1 rounded-full">1/1頁</span>
+        </div>
+      </div>
+      
+      <!-- マスター音量調整バー ＋ パッドスライダーモード切替 -->
+      <div class="bg-neutral-950 border-2 border-neutral-700 py-1 px-2.5 rounded-2xl flex items-center justify-between gap-2">
+        <span class="text-[11px] font-extrabold text-white whitespace-nowrap">🔊 全体</span>
+        <input type="range" id="masterVolume" min="0" max="1" step="0.01" value="1" oninput="changeMasterVolume(this.value)" class="master-slider w-full h-2 bg-neutral-700 rounded-lg cursor-pointer">
+        <span id="masterVolText" class="text-[11px] font-mono font-black text-white w-9 text-right shrink-0">100%</span>
+        <button onclick="toggleSliderMode()" id="sliderModeBtn" class="shrink-0 bg-neutral-800 hover:bg-neutral-700 active:scale-95 text-white border border-neutral-500 px-2 py-1 rounded-xl text-[10px] font-black whitespace-nowrap transition">
+          🎚️ 音量操作中
+        </button>
+      </div>
+
+      <!-- 全体収録コントロールバー -->
+      <div class="flex justify-center gap-1.5">
+        <button onclick="toggleScreenRecording()" id="screenRecBtn" class="flex-1 bg-white hover:bg-neutral-200 active:scale-95 text-black py-1.5 px-2 rounded-xl text-xs font-black border-2 border-white flex items-center justify-center gap-1 transition-transform">
+          <span>🎥 画面＋音声収録</span>
+        </button>
+        <button onclick="toggleAudioRecording()" id="audioRecBtn" class="flex-1 bg-neutral-900 hover:bg-neutral-800 active:scale-95 text-white py-1.5 px-2 rounded-xl text-xs font-black border-2 border-white flex items-center justify-center gap-1 transition-transform">
+          <span>🎵 音源のみ収録</span>
+        </button>
+      </div>
+
+      <!-- ページ切り替え ＆ ページ管理バー -->
+      <div class="bg-neutral-900 border-2 border-neutral-700 p-1 rounded-2xl flex items-center justify-between gap-1">
+        <button onclick="prevPage()" id="prevPageBtn" class="bg-white text-black disabled:bg-neutral-800 disabled:text-neutral-500 font-black text-xs px-2.5 py-1.5 rounded-xl active:scale-95 transition">
+          ◀
+        </button>
+
+        <div class="flex-1 flex flex-col items-center min-w-0">
+          <button onclick="renameCurrentPage()" class="text-xs sm:text-sm font-black text-white truncate max-w-full hover:underline flex items-center gap-1">
+            <span id="currentPageTitle">ページ 1</span>
+            <span class="text-[10px] text-neutral-400">✎</span>
+          </button>
+          <div id="pageDots" class="flex items-center gap-1.5 mt-0.5"></div>
+        </div>
+
+        <button onclick="nextOrAddPage()" id="nextPageBtn" class="bg-white text-black disabled:bg-neutral-800 disabled:text-neutral-500 font-black text-xs px-2.5 py-1.5 rounded-xl active:scale-95 transition whitespace-nowrap">
+          ▶ / ＋
+        </button>
+
+        <button onclick="deleteCurrentPage()" class="bg-rose-600 hover:bg-rose-500 active:scale-95 text-white text-[11px] font-black px-2 py-1.5 rounded-xl border border-rose-300 whitespace-nowrap">
+          🗑️ 頁削除
+        </button>
+      </div>
+    </header>
+
+    <!-- メイン：4×4パッドボード ＋ 同一レイヤー埋め込み赤丸ボタン -->
+    <main id="boardSwipeArea" class="w-full bg-neutral-950 border-2 border-neutral-800 p-1.5 sm:p-2 rounded-3xl relative">
+      <div id="padsContainer" class="grid grid-cols-4 gap-1.5 sm:gap-2"></div>
+
+      <!-- 同じレイヤーにフラットに埋め込まれた中央赤丸ボタン -->
+      <button id="parrotBtn"
+        aria-label="オウム返しボタン"
+        style="transform: translate(-50%, -50%);"
+        class="absolute top-1/2 left-1/2 z-20 w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-red-600 hover:bg-red-500 border-[5px] border-neutral-950 flex flex-col items-center justify-center text-white cursor-pointer select-none transition-colors">
+        <span id="parrotIcon" class="text-base sm:text-lg leading-none">🦜</span>
+        <span id="parrotLabel" class="text-[8px] font-black tracking-tighter mt-0.5 leading-none">復唱</span>
+        <span id="parrotPitchBadge" class="mt-0.5 px-1.5 py-[1px] rounded-full bg-black/85 text-amber-300 text-[8px] font-black leading-none">高音早</span>
+      </button>
+    </main>
+
+    <!-- 操作ガイド -->
+    <p class="text-[10px] text-center text-neutral-300 font-bold tracking-tight">
+      【長押し:録音】｜【🔴中央:復唱 / 2回押し:高音早・ジャイアン切替】
+    </p>
+
+    <!-- フッター：ステータス ＆ データ保存・復元・クリア -->
+    <footer class="bg-neutral-950 border-2 border-neutral-700 py-1.5 px-2 rounded-2xl flex flex-col gap-1.5">
+      <div class="flex justify-between items-center gap-2">
+        <p id="globalStatus" class="text-xs font-extrabold text-white truncate">読み込み中...</p>
+        <button onclick="stopAllLoopsAndClear()" class="text-[11px] bg-neutral-800 hover:bg-neutral-700 active:scale-95 text-white px-2.5 py-1 rounded-xl font-black whitespace-nowrap border border-neutral-500">
+          現頁クリア
+        </button>
+      </div>
+
+      <!-- データ保存＆復元バー -->
+      <div class="grid grid-cols-3 gap-1.5 pt-1 border-t border-neutral-800">
+        <button onclick="exportAllJson()" class="bg-white hover:bg-neutral-200 active:scale-95 text-black py-1.5 px-1 rounded-xl text-[10px] font-black border border-white leading-tight">
+          💾 全データ保存<br><span class="text-[9px] font-bold opacity-80">(.jsonデータ)</span>
+        </button>
+        <button onclick="exportCurrentPageJson()" class="bg-neutral-900 hover:bg-neutral-800 active:scale-95 text-white py-1.5 px-1 rounded-xl text-[10px] font-black border border-neutral-500 leading-tight">
+          📄 この頁を保存<br><span class="text-[9px] font-bold text-neutral-300">(.jsonデータ)</span>
+        </button>
+        <button onclick="document.getElementById('importFileInput').click()" class="bg-neutral-900 hover:bg-neutral-800 active:scale-95 text-white py-1.5 px-1 rounded-xl text-[10px] font-black border border-white leading-tight">
+          📂 データ復元<br><span class="text-[9px] font-bold text-neutral-300">(.json読込)</span>
+        </button>
+        <input type="file" id="importFileInput" accept=".json,application/json" class="hidden" onchange="importJsonFile(event)">
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- URLの出ないシンプルなカスタム確認＆入力モーダル -->
+  <div id="customModalBackdrop" class="fixed inset-0 z-50 bg-black/80 hidden items-center justify-center p-5">
+    <div class="w-full max-w-xs bg-neutral-950 border-2 border-white rounded-3xl p-6 text-center shadow-2xl space-y-5">
+      <p id="customModalTitle" class="text-xl font-black text-white tracking-wide leading-snug">削除しますか？</p>
+      <input id="customModalInput" type="text" class="hidden w-full bg-neutral-900 border-2 border-neutral-500 focus:border-white rounded-xl px-3 py-2.5 text-base font-black text-white text-center outline-none" />
+      <div class="grid grid-cols-2 gap-3 pt-1">
+        <button id="customModalCancelBtn" class="bg-neutral-800 hover:bg-neutral-700 active:scale-95 text-white font-black text-base py-3 rounded-2xl border border-neutral-500">
+          いいえ
+        </button>
+        <button id="customModalOkBtn" class="bg-rose-600 hover:bg-rose-500 active:scale-95 text-white font-black text-base py-3 rounded-2xl border border-rose-300">
+          はい
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DB_NAME = 'VoiceSamplerDB';
+    const STORE_NAME = 'samplerState';
+    const DB_KEY = 'mainData';
+    const MAX_PAGES = 3;
+
+    // パッドスライダーの操作モード（'volume' | 'speed'）
+    let sliderMode = 'volume';
+
+    // ==========================================
+    // URLの出ないシンプル太字モーダル関数
+    // ==========================================
+    function showSimpleConfirm(message = '削除しますか？', okLabel = 'はい', okColorClass = 'bg-rose-600 hover:bg-rose-500 border-rose-300') {
+      return new Promise((resolve) => {
+        const backdrop = document.getElementById('customModalBackdrop');
+        const titleEl = document.getElementById('customModalTitle');
+        const inputEl = document.getElementById('customModalInput');
+        const cancelBtn = document.getElementById('customModalCancelBtn');
+        const okBtn = document.getElementById('customModalOkBtn');
+
+        titleEl.innerText = message;
+        inputEl.classList.add('hidden');
+        okBtn.innerText = okLabel;
+        okBtn.className = `${okColorClass} active:scale-95 text-white font-black text-base py-3 rounded-2xl border`;
+
+        backdrop.classList.remove('hidden');
+        backdrop.classList.add('flex');
+
+        const cleanup = (result) => {
+          backdrop.classList.add('hidden');
+          backdrop.classList.remove('flex');
+          cancelBtn.onclick = null;
+          okBtn.onclick = null;
+          resolve(result);
+        };
+
+        cancelBtn.onclick = () => cleanup(false);
+        okBtn.onclick = () => cleanup(true);
+      });
+    }
+
+    function showSimplePrompt(message, defaultValue = '') {
+      return new Promise((resolve) => {
+        const backdrop = document.getElementById('customModalBackdrop');
+        const titleEl = document.getElementById('customModalTitle');
+        const inputEl = document.getElementById('customModalInput');
+        const cancelBtn = document.getElementById('customModalCancelBtn');
+        const okBtn = document.getElementById('customModalOkBtn');
+
+        titleEl.innerText = message;
+        inputEl.value = defaultValue;
+        inputEl.classList.remove('hidden');
+        okBtn.innerText = '決定';
+        okBtn.className = 'bg-white hover:bg-neutral-200 active:scale-95 text-black font-black text-base py-3 rounded-2xl border border-white';
+
+        backdrop.classList.remove('hidden');
+        backdrop.classList.add('flex');
+        setTimeout(() => { inputEl.focus(); inputEl.select(); }, 30);
+
+        const cleanup = (result) => {
+          backdrop.classList.add('hidden');
+          backdrop.classList.remove('flex');
+          cancelBtn.onclick = null;
+          okBtn.onclick = null;
+          inputEl.onkeydown = null;
+          resolve(result);
+        };
+
+        cancelBtn.onclick = () => cleanup(null);
+        okBtn.onclick = () => cleanup(inputEl.value);
+        inputEl.onkeydown = (e) => {
+          if (e.key === 'Enter') cleanup(inputEl.value);
+        };
+      });
+    }
+
+    function showSimpleAlert(message) {
+      return new Promise((resolve) => {
+        const backdrop = document.getElementById('customModalBackdrop');
+        const titleEl = document.getElementById('customModalTitle');
+        const inputEl = document.getElementById('customModalInput');
+        const cancelBtn = document.getElementById('customModalCancelBtn');
+        const okBtn = document.getElementById('customModalOkBtn');
+
+        titleEl.innerText = message;
+        inputEl.classList.add('hidden');
+        cancelBtn.classList.add('hidden');
+        okBtn.innerText = 'OK';
+        okBtn.className = 'col-span-2 bg-white hover:bg-neutral-200 active:scale-95 text-black font-black text-base py-3 rounded-2xl border border-white';
+
+        backdrop.classList.remove('hidden');
+        backdrop.classList.add('flex');
+
+        okBtn.onclick = () => {
+          backdrop.classList.add('hidden');
+          backdrop.classList.remove('flex');
+          cancelBtn.classList.remove('hidden');
+          okBtn.onclick = null;
+          resolve();
+        };
+      });
+    }
+
+    // 2段階のクリア復唱モード（①クリア高音ちょい早・②クリア・ジャイアン風／どちらもエコーなし）
+    const PARROT_MODES = [
+      {
+        id: 'clear_high_fast',
+        icon: '🦜',
+        label: '高音早',
+        name: '🦜 クリア高音・少し早口（エコーなし）',
+        pitchRatio: Math.pow(2, 6.5 / 12),
+        playbackRate: 1.15,
+        highpassFreq: 180,
+        lowpassFreq: 6800,
+        eq1Freq: 2400,
+        eq1Gain: 6.5,
+        eq2Freq: 1000,
+        eq2Gain: 2.5,
+        gainBoost: 1.75
+      },
+      {
+        id: 'clear_gian',
+        icon: '👹',
+        label: 'ジャイアン',
+        name: '👹 クリア・ジャイアン風ボイス（太く低い明瞭声）',
+        pitchRatio: Math.pow(2, -5.5 / 12),
+        playbackRate: 0.96,
+        highpassFreq: 85,
+        lowpassFreq: 6500,
+        eq1Freq: 185,
+        eq1Gain: 8.5,
+        eq2Freq: 2200,
+        eq2Gain: 7.5,
+        gainBoost: 1.80
+      }
+    ];
+    const PARROT_DELAY_MS = 850;
+
+    function getDefaultPadTitle(pageNumber, padId) {
+      return `Pad ${pageNumber}-${padId}`;
+    }
+
+    function createDefaultPads(pageNumber = 1) {
+      return Array.from({ length: 16 }, (_, i) => ({
+        id: i + 1,
+        title: getDefaultPadTitle(pageNumber, i + 1),
+        audioBase64: null,
+        volume: 1.0,
+        speed: 1.0,
+        isLocked: false,
+        date: null
+      }));
+    }
+
+    function normalizeAllPagePadTitles(pages) {
+      if (!Array.isArray(pages)) return;
+      pages.forEach((page, pIdx) => {
+        const pageNumber = pIdx + 1;
+        if (!page || !Array.isArray(page.pads)) return;
+        page.pads.forEach(pad => {
+          if (!pad.title || /^Pad\s+\d+(-\d+)?$/i.test(pad.title.trim())) {
+            pad.title = getDefaultPadTitle(pageNumber, pad.id);
+          }
+          if (typeof pad.speed !== 'number' || isNaN(pad.speed)) {
+            pad.speed = 1.0;
+          }
+        });
+      });
+    }
+
+    let appState = {
+      currentPageIndex: 0,
+      parrotModeIndex: 0,
+      pages: [{ name: 'ページ 1', pads: createDefaultPads(1) }]
+    };
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveState() {
+      try {
+        const db = await openDB();
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put(appState, DB_KEY);
+      } catch (e) {
+        globalStatus.innerText = "⚠️ 自動保存に失敗しました（データ保存を推奨）";
+      }
+    }
+
+    async function loadState() {
+      try {
+        const db = await openDB();
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const req = tx.objectStore(STORE_NAME).get(DB_KEY);
+        req.onsuccess = () => {
+          if (req.result && Array.isArray(req.result.pages) && req.result.pages.length > 0) {
+            appState = req.result;
+            if (appState.pages.length > MAX_PAGES) {
+              appState.pages = appState.pages.slice(0, MAX_PAGES);
+            }
+            if (appState.currentPageIndex >= appState.pages.length) {
+              appState.currentPageIndex = appState.pages.length - 1;
+            }
+            if (typeof appState.parrotModeIndex !== 'number' || appState.parrotModeIndex >= PARROT_MODES.length) {
+              appState.parrotModeIndex = 0;
+            }
+            normalizeAllPagePadTitles(appState.pages);
+          }
+          updateParrotModeUI();
+          updateSliderModeButtonUI();
+          renderAll();
+          globalStatus.innerText = "待機中（自動保存ON）";
+        };
+      } catch (e) {
+        updateParrotModeUI();
+        updateSliderModeButtonUI();
+        renderAll();
+        globalStatus.innerText = "待機中...";
+      }
+    }
+
+    function updateParrotModeUI() {
+      const idx = appState.parrotModeIndex ?? 0;
+      const mode = PARROT_MODES[idx] || PARROT_MODES[0];
+      const iconEl = document.getElementById('parrotIcon');
+      const badgeEl = document.getElementById('parrotPitchBadge');
+      if (iconEl) iconEl.innerText = mode.icon;
+      if (badgeEl) badgeEl.innerText = mode.label;
+    }
+
+    function updateSliderModeButtonUI() {
+      const btn = document.getElementById('sliderModeBtn');
+      if (!btn) return;
+      if (sliderMode === 'volume') {
+        btn.className = "shrink-0 bg-neutral-800 hover:bg-neutral-700 active:scale-95 text-white border border-neutral-500 px-2 py-1 rounded-xl text-[10px] font-black whitespace-nowrap transition";
+        btn.innerText = "🔊 音量操作中";
+      } else {
+        btn.className = "shrink-0 bg-violet-600 hover:bg-violet-500 active:scale-95 text-white border border-violet-200 px-2 py-1 rounded-xl text-[10px] font-black whitespace-nowrap transition";
+        btn.innerText = "⚡ 速度操作中";
+      }
+    }
+
+    function toggleSliderMode() {
+      sliderMode = sliderMode === 'volume' ? 'speed' : 'volume';
+      updateSliderModeButtonUI();
+      renderPads();
+      if (sliderMode === 'speed') {
+        globalStatus.innerText = "⚡ 速度モード：各パッドのスライダーで再生速度(0.5x〜2.0x)を変更できます";
+      } else {
+        globalStatus.innerText = "🔊 音量モード：各パッドのスライダーで音量を変更できます";
+      }
+      if (navigator.vibrate) navigator.vibrate(25);
+    }
+
+    async function saveOrShareFile(blob, filename, titleText) {
+      const file = new File([blob], filename, { type: blob.type });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            title: titleText,
+            text: 'YAMAX 16-PAD SAMPLER の保存データ（.json）です',
+            files: [file]
+          });
+          globalStatus.innerText = `✨ 「${filename}」を保存しました！`;
+          return;
+        } catch (err) {
+          if (err.name === 'AbortError') {
+            globalStatus.innerText = "データ保存をキャンセルしました";
+            return;
+          }
+        }
+      }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      globalStatus.innerText = `💾 「${filename}」を保存しました！`;
+    }
+
+    async function exportAllJson() {
+      const payload = {
+        type: 'sampler_all_pages',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        data: appState
+      };
+      const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+      const dateStr = new Date().toISOString().slice(0, 10);
+      await saveOrShareFile(blob, `YAMAX全データ_${dateStr}.json`, 'YAMAX全保存データ');
+    }
+
+    async function exportCurrentPageJson() {
+      const page = getCurrentPage();
+      const safeName = page.name.replace(/[\\/:*?"<>|]/g, '_');
+      const payload = {
+        type: 'sampler_single_page',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        page: page
+      };
+      const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+      const dateStr = new Date().toISOString().slice(0, 10);
+      await saveOrShareFile(blob, `YAMAX_${safeName}_${dateStr}.json`, `YAMAX保存データ(${page.name})`);
+    }
+
+    function importJsonFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+
+          if (parsed && parsed.type === 'sampler_all_pages' && parsed.data && Array.isArray(parsed.data.pages)) {
+            const pagesToLoad = parsed.data.pages.slice(0, MAX_PAGES);
+            const ok = await showSimpleConfirm('復元しますか？', 'はい', 'bg-sky-600 hover:bg-sky-500 border-sky-300');
+            if (!ok) {
+              event.target.value = '';
+              return;
+            }
+            stopAllActiveLoops();
+            const restoredMode = (typeof parsed.data.parrotModeIndex === 'number' && parsed.data.parrotModeIndex < PARROT_MODES.length)
+              ? parsed.data.parrotModeIndex
+              : 0;
+            appState = {
+              currentPageIndex: 0,
+              parrotModeIndex: restoredMode,
+              pages: pagesToLoad
+            };
+            normalizeAllPagePadTitles(appState.pages);
+            await saveState();
+            updateParrotModeUI();
+            renderAll();
+            globalStatus.innerText = `📂 全${appState.pages.length}ページの保存データを復元しました！`;
+          }
+          else if (parsed && parsed.type === 'sampler_single_page' && parsed.page && Array.isArray(parsed.page.pads)) {
+            const ok = await showSimpleConfirm('復元しますか？', 'はい', 'bg-sky-600 hover:bg-sky-500 border-sky-300');
+            if (!ok) {
+              event.target.value = '';
+              return;
+            }
+            const pageIdx = appState.currentPageIndex;
+            Object.keys(activeLoops).forEach(k => {
+              if (k.startsWith(`${pageIdx}-`)) {
+                try { activeLoops[k].source.stop(); } catch (err) {}
+                delete activeLoops[k];
+              }
+            });
+            appState.pages[pageIdx] = parsed.page;
+            normalizeAllPagePadTitles(appState.pages);
+            await saveState();
+            renderAll();
+            globalStatus.innerText = `📂 「${parsed.page.name}」の保存データを復元しました！`;
+          }
+          else if (parsed && Array.isArray(parsed.pages) && parsed.pages.length > 0) {
+            const pagesToLoad = parsed.pages.slice(0, MAX_PAGES);
+            const ok = await showSimpleConfirm('復元しますか？', 'はい', 'bg-sky-600 hover:bg-sky-500 border-sky-300');
+            if (!ok) {
+              event.target.value = '';
+              return;
+            }
+            stopAllActiveLoops();
+            appState = {
+              currentPageIndex: 0,
+              parrotModeIndex: 0,
+              pages: pagesToLoad
+            };
+            normalizeAllPagePadTitles(appState.pages);
+            await saveState();
+            updateParrotModeUI();
+            renderAll();
+            globalStatus.innerText = `📂 保存データを復元しました！`;
+          } else {
+            await showSimpleAlert('対応していないファイルです');
+          }
+        } catch (err) {
+          await showSimpleAlert('読み込みに失敗しました');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function stopAllActiveLoops() {
+      Object.keys(activeLoops).forEach(k => {
+        try { activeLoops[k].source.stop(); } catch (err) {}
+      });
+      activeLoops = {};
+    }
+
+    function getCurrentPage() { return appState.pages[appState.currentPageIndex]; }
+    function getCurrentPads() { return getCurrentPage().pads; }
+
+    let activeLoops = {};
+    let activeOneShots = {};
+    let micStream = null;
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let recordingTarget = null;
+
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+    let masterGainNode = null;
+    let masterDestination = null;
+
+    let isScreenRecording = false;
+    let screenRecorder = null;
+    let screenChunks = [];
+    let isMasterRecording = false;
+    let masterRecorder = null;
+    let masterChunks = [];
+
+    const padsContainer = document.getElementById('padsContainer');
+    const globalStatus = document.getElementById('globalStatus');
+
+    function initAudioContext() {
+      if (!audioCtx) {
+        audioCtx = new AudioContext();
+        masterGainNode = audioCtx.createGain();
+        masterDestination = audioCtx.createMediaStreamDestination();
+        masterGainNode.connect(audioCtx.destination);
+        masterGainNode.connect(masterDestination);
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function changeMasterVolume(val) {
+      initAudioContext();
+      if (masterGainNode) masterGainNode.gain.setValueAtTime(parseFloat(val), audioCtx.currentTime);
+      document.getElementById('masterVolText').innerText = Math.round(val * 100) + '%';
+    }
+
+    function changePadVolume(id, val, e) {
+      if (e) e.stopPropagation();
+      const numVal = parseFloat(val);
+      const pageIdx = appState.currentPageIndex;
+      const pad = getCurrentPads().find(p => p.id === id);
+      const loopKey = `${pageIdx}-${id}`;
+
+      if (pad) {
+        pad.volume = numVal;
+        saveState();
+        if (activeLoops[loopKey] && activeLoops[loopKey].gainNode && audioCtx) {
+          activeLoops[loopKey].gainNode.gain.setValueAtTime(numVal, audioCtx.currentTime);
+        }
+        if (activeOneShots[loopKey] && activeOneShots[loopKey].gainNode && audioCtx) {
+          activeOneShots[loopKey].gainNode.gain.setValueAtTime(numVal, audioCtx.currentTime);
+        }
+        globalStatus.innerText = `🔊 ${pad.title} 音量: ${Math.round(numVal * 100)}%`;
+      }
+    }
+
+    function changePadSpeed(id, val, e) {
+      if (e) e.stopPropagation();
+      const numVal = Math.round(parseFloat(val) * 100) / 100;
+      const pageIdx = appState.currentPageIndex;
+      const pad = getCurrentPads().find(p => p.id === id);
+      const loopKey = `${pageIdx}-${id}`;
+
+      if (pad) {
+        pad.speed = numVal;
+        saveState();
+        if (activeLoops[loopKey] && activeLoops[loopKey].source && audioCtx) {
+          activeLoops[loopKey].source.playbackRate.setValueAtTime(numVal, audioCtx.currentTime);
+        }
+        if (activeOneShots[loopKey] && activeOneShots[loopKey].source && audioCtx) {
+          activeOneShots[loopKey].source.playbackRate.setValueAtTime(numVal, audioCtx.currentTime);
+        }
+        const badgeEl = document.getElementById(`pad-speed-badge-${id}`);
+        if (badgeEl) {
+          if (Math.abs(numVal - 1.0) < 0.01) {
+            badgeEl.classList.add('hidden');
+          } else {
+            badgeEl.classList.remove('hidden');
+            badgeEl.innerText = `${numVal.toFixed(1)}x`;
+          }
+        }
+        globalStatus.innerText = `⚡ ${pad.title} 速度: ${numVal.toFixed(2)}倍`;
+      }
+    }
+
+    function resetPadSpeed(id, e) {
+      if (e) e.stopPropagation();
+      changePadSpeed(id, 1.0, e);
+      renderPads();
+      if (navigator.vibrate) navigator.vibrate(20);
+    }
+
+    async function renamePad(id) {
+      const pageIdx = appState.currentPageIndex;
+      const pad = getCurrentPads().find(p => p.id === id);
+      if (!pad) return;
+      const newName = await showSimplePrompt('名前を変更', pad.title);
+      if (newName !== null) {
+        const trimmed = newName.trim();
+        pad.title = trimmed.length > 0 ? trimmed : getDefaultPadTitle(pageIdx + 1, id);
+        saveState();
+        renderAll();
+        globalStatus.innerText = `✏️ ${pad.title} に名前を変更しました`;
+      }
+    }
+
+    async function renameCurrentPage() {
+      const page = getCurrentPage();
+      const newName = await showSimplePrompt('ページ名を変更', page.name);
+      if (newName !== null && newName.trim().length > 0) {
+        page.name = newName.trim();
+        saveState();
+        renderAll();
+        globalStatus.innerText = `✏️ ページ名を「${page.name}」に変更しました`;
+      }
+    }
+
+    function prevPage() {
+      if (recordingTarget) return;
+      if (appState.currentPageIndex > 0) {
+        appState.currentPageIndex--;
+        saveState();
+        renderAll();
+        globalStatus.innerText = `📄 ${getCurrentPage().name} を表示中`;
+      } else {
+        globalStatus.innerText = `💡 最初のページです`;
+      }
+    }
+
+    function nextOrAddPage() {
+      if (recordingTarget) return;
+      if (appState.currentPageIndex < appState.pages.length - 1) {
+        appState.currentPageIndex++;
+        saveState();
+        renderAll();
+        globalStatus.innerText = `📄 ${getCurrentPage().name} を表示中`;
+      } else if (appState.pages.length < MAX_PAGES) {
+        const nextNum = appState.pages.length + 1;
+        appState.pages.push({
+          name: `ページ ${nextNum}`,
+          pads: createDefaultPads(nextNum)
+        });
+        appState.currentPageIndex = appState.pages.length - 1;
+        saveState();
+        renderAll();
+        globalStatus.innerText = `✨ 新しいページ（${getCurrentPage().name}）を作成しました！`;
+        if (navigator.vibrate) navigator.vibrate(40);
+      } else {
+        globalStatus.innerText = `⚠️ 最大 ${MAX_PAGES} ページまでです`;
+      }
+    }
+
+    function goToPage(index) {
+      if (recordingTarget) return;
+      if (index >= 0 && index < appState.pages.length) {
+        appState.currentPageIndex = index;
+        saveState();
+        renderAll();
+        globalStatus.innerText = `📄 ${getCurrentPage().name} を表示中`;
+      }
+    }
+
+    async function deleteCurrentPage() {
+      if (recordingTarget) return;
+      const pageIdx = appState.currentPageIndex;
+
+      const firstOk = await showSimpleConfirm('削除しますか？');
+      if (!firstOk) {
+        globalStatus.innerText = `ページ削除をキャンセルしました`;
+        return;
+      }
+
+      const secondOk = await showSimpleConfirm('本当に削除しますか？');
+      if (!secondOk) {
+        globalStatus.innerText = `ページ削除をキャンセルしました`;
+        return;
+      }
+
+      Object.keys(activeLoops).forEach(key => {
+        if (key.startsWith(`${pageIdx}-`)) {
+          try { activeLoops[key].source.stop(); } catch (e) {}
+          delete activeLoops[key];
+        }
+      });
+
+      if (appState.pages.length === 1) {
+        appState.pages[0] = { name: 'ページ 1', pads: createDefaultPads(1) };
+        appState.currentPageIndex = 0;
+      } else {
+        appState.pages.splice(pageIdx, 1);
+        if (appState.currentPageIndex >= appState.pages.length) {
+          appState.currentPageIndex = appState.pages.length - 1;
+        }
+        normalizeAllPagePadTitles(appState.pages);
+        stopAllActiveLoops();
+      }
+
+      saveState();
+      renderAll();
+      globalStatus.innerText = `🗑️ ページを削除しました`;
+      if (navigator.vibrate) navigator.vibrate([50, 50]);
+    }
+
+    async function initRecorder() {
+      try {
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const options = { mimeType: 'audio/webm' };
+        if (!MediaRecorder.isTypeSupported('audio/webm')) {
+          if (MediaRecorder.isTypeSupported('audio/mp4')) options.mimeType = 'audio/mp4';
+          else options.mimeType = '';
+        }
+        mediaRecorder = new MediaRecorder(micStream, options);
+
+        mediaRecorder.ondataavailable = (event) => {
+          if (event.data.size > 0) audioChunks.push(event.data);
+        };
+
+        mediaRecorder.onstop = () => {
+          if (!recordingTarget) {
+            audioChunks = [];
+            return;
+          }
+          const { pageIndex, padId } = recordingTarget;
+          const audioBlob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+          const reader = new FileReader();
+          reader.readAsDataURL(audioBlob);
+          reader.onloadend = () => {
+            const base64Audio = reader.result;
+            const targetPage = appState.pages[pageIndex];
+            if (targetPage) {
+              const pad = targetPage.pads.find(p => p.id === padId);
+              if (pad) {
+                pad.audioBase64 = base64Audio;
+                pad.volume = 1.0;
+                pad.speed = 1.0;
+                pad.date = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                saveState();
+                renderAll();
+              }
+            }
+            audioChunks = [];
+            recordingTarget = null;
+          };
+        };
+      } catch (err) {
+        globalStatus.innerText = "⚠️ マイクのアクセス許可が必要です";
+      }
+    }
+
+    initRecorder();
+
+    // ==========================================
+    // 高精細・4倍オーバーラップOLAピッチシフター
+    // ==========================================
+    function createPitchShiftedBuffer(ctx, inputBuffer, pitchRatio) {
+      const numChannels = inputBuffer.numberOfChannels;
+      const length = inputBuffer.length;
+      const sampleRate = inputBuffer.sampleRate;
+      const outputBuffer = ctx.createBuffer(numChannels, length, sampleRate);
+
+      const grainSize = Math.floor(sampleRate * 0.034);
+      const stepSize = Math.floor(grainSize / 4);
+
+      const windowTable = new Float32Array(grainSize);
+      for (let i = 0; i < grainSize; i++) {
+        const s = Math.sin((Math.PI * i) / (grainSize - 1));
+        windowTable[i] = (s * s) * 0.5;
+      }
+
+      for (let ch = 0; ch < numChannels; ch++) {
+        const input = inputBuffer.getChannelData(ch);
+        const output = outputBuffer.getChannelData(ch);
+
+        for (let pos = 0; pos < length; pos += stepSize) {
+          for (let i = 0; i < grainSize; i++) {
+            const outIdx = pos + i;
+            if (outIdx >= length) break;
+
+            const centerOffset = (i - grainSize * 0.5) * pitchRatio + grainSize * 0.5;
+            const srcPos = pos + centerOffset;
+            const idx0 = Math.floor(srcPos);
+            const idx1 = idx0 + 1;
+            const frac = srcPos - idx0;
+
+            let sample = 0;
+            if (idx0 >= 0 && idx0 < length) {
+              const s0 = input[idx0];
+              const s1 = idx1 < length ? input[idx1] : s0;
+              sample = s0 + (s1 - s0) * frac;
+            }
+            output[outIdx] += sample * windowTable[i];
+          }
+        }
+      }
+      return outputBuffer;
+    }
+
+    // ==========================================
+    // ど真ん中・赤丸ボタン（クリア高音ちょい早 ／ クリア・ジャイアン風）
+    // ==========================================
+    let parrotRecorder = null;
+    let parrotChunks = [];
+    let isParrotRecording = false;
+    let parrotStartTime = 0;
+    let parrotSourceNode = null;
+    let parrotDelayTimer = null;
+    let parrotTapTimer = null;
+    let parrotTapCount = 0;
+    let isParrotCanceled = false;
+
+    function cycleParrotMode() {
+      appState.parrotModeIndex = ((appState.parrotModeIndex ?? 0) + 1) % PARROT_MODES.length;
+      const mode = PARROT_MODES[appState.parrotModeIndex];
+      updateParrotModeUI();
+      saveState();
+      globalStatus.innerText = `切替：${mode.name}`;
+      if (navigator.vibrate) navigator.vibrate([25, 35]);
+    }
+
+    function setupParrotButton() {
+      const btn = document.getElementById('parrotBtn');
+      const iconEl = document.getElementById('parrotIcon');
+      const labelEl = document.getElementById('parrotLabel');
+
+      const resetParrotVisual = () => {
+        const mode = PARROT_MODES[appState.parrotModeIndex ?? 0];
+        btn.classList.remove('parrot-recording', 'parrot-waiting', 'parrot-speaking');
+        iconEl.innerText = mode.icon;
+        labelEl.innerText = '復唱';
+      };
+
+      const cancelParrotAll = () => {
+        isParrotCanceled = true;
+        if (parrotDelayTimer) {
+          clearTimeout(parrotDelayTimer);
+          parrotDelayTimer = null;
+        }
+        if (parrotSourceNode) {
+          try { parrotSourceNode.stop(); } catch (e) {}
+          parrotSourceNode = null;
+        }
+        if (isParrotRecording && parrotRecorder && parrotRecorder.state === 'recording') {
+          isParrotRecording = false;
+          parrotRecorder.stop();
+        }
+        resetParrotVisual();
+      };
+
+      const startParrotRec = async () => {
+        if (isParrotRecording) return;
+        initAudioContext();
+        isParrotCanceled = false;
+
+        if (parrotDelayTimer) {
+          clearTimeout(parrotDelayTimer);
+          parrotDelayTimer = null;
+        }
+        if (parrotSourceNode) {
+          try { parrotSourceNode.stop(); } catch (e) {}
+          parrotSourceNode = null;
+        }
+        resetParrotVisual();
+
+        if (!micStream) {
+          try {
+            micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          } catch (e) {
+            globalStatus.innerText = "⚠️ マイクのアクセス許可が必要です";
+            return;
+          }
+        }
+
+        try {
+          const options = { mimeType: 'audio/webm' };
+          if (!MediaRecorder.isTypeSupported('audio/webm')) {
+            if (MediaRecorder.isTypeSupported('audio/mp4')) options.mimeType = 'audio/mp4';
+            else options.mimeType = '';
+          }
+          parrotChunks = [];
+          parrotRecorder = new MediaRecorder(micStream, options);
+
+          parrotRecorder.ondataavailable = (e) => {
+            if (e.data.size > 0) parrotChunks.push(e.data);
+          };
+
+          parrotRecorder.onstop = async () => {
+            const blob = new Blob(parrotChunks, { type: parrotRecorder.mimeType || 'audio/webm' });
+            parrotChunks = [];
+            if (isParrotCanceled || blob.size < 200) return;
+
+            try {
+              const arrayBuf = await blob.arrayBuffer();
+              const rawAudioBuf = await audioCtx.decodeAudioData(arrayBuf);
+              if (isParrotCanceled) return;
+
+              const mode = PARROT_MODES[appState.parrotModeIndex ?? 0];
+              const finalBuffer = createPitchShiftedBuffer(audioCtx, rawAudioBuf, mode.pitchRatio);
+
+              btn.classList.add('parrot-waiting');
+              iconEl.innerText = '⏳';
+              labelEl.innerText = '待機中';
+              globalStatus.innerText = `⏳ まもなく復唱…（${mode.name}）`;
+
+              parrotDelayTimer = setTimeout(() => {
+                parrotDelayTimer = null;
+                if (isParrotCanceled) return;
+
+                const source = audioCtx.createBufferSource();
+                source.buffer = finalBuffer;
+                source.playbackRate.value = mode.playbackRate;
+
+                const highpass = audioCtx.createBiquadFilter();
+                highpass.type = 'highpass';
+                highpass.frequency.value = mode.highpassFreq;
+
+                const lowpass = audioCtx.createBiquadFilter();
+                lowpass.type = 'lowpass';
+                lowpass.frequency.value = mode.lowpassFreq;
+
+                const eq1 = audioCtx.createBiquadFilter();
+                eq1.type = 'peaking';
+                eq1.frequency.value = mode.eq1Freq;
+                eq1.Q.value = 1.4;
+                eq1.gain.value = mode.eq1Gain;
+
+                const eq2 = audioCtx.createBiquadFilter();
+                eq2.type = 'peaking';
+                eq2.frequency.value = mode.eq2Freq;
+                eq2.Q.value = 1.4;
+                eq2.gain.value = mode.eq2Gain;
+
+                const compressor = audioCtx.createDynamicsCompressor();
+                compressor.threshold.value = -18;
+                compressor.knee.value = 12;
+                compressor.ratio.value = 4;
+                compressor.attack.value = 0.004;
+                compressor.release.value = 0.14;
+
+                const gain = audioCtx.createGain();
+                gain.gain.value = mode.gainBoost;
+
+                source.connect(highpass);
+                highpass.connect(lowpass);
+                lowpass.connect(eq1);
+                eq1.connect(eq2);
+                eq2.connect(compressor);
+                compressor.connect(gain);
+                gain.connect(masterGainNode);
+
+                parrotSourceNode = source;
+                btn.classList.remove('parrot-waiting');
+                btn.classList.add('parrot-speaking');
+                iconEl.innerText = mode.icon;
+                labelEl.innerText = '復唱中';
+                globalStatus.innerText = `復唱中！（${mode.name}）`;
+
+                source.onended = () => {
+                  if (parrotSourceNode === source) parrotSourceNode = null;
+                  resetParrotVisual();
+                  globalStatus.innerText = "待機中（自動保存ON）";
+                };
+
+                source.start(0);
+              }, PARROT_DELAY_MS);
+
+            } catch (err) {
+              resetParrotVisual();
+              globalStatus.innerText = "⚠️ 復唱の再生に失敗しました";
+            }
+          };
+
+          parrotRecorder.start();
+          isParrotRecording = true;
+          parrotStartTime = Date.now();
+          btn.classList.add('parrot-recording');
+          iconEl.innerText = '🎙️';
+          labelEl.innerText = '録音中';
+          globalStatus.innerText = "🔴 話しかけてください…（離すか再タップで復唱）";
+          if (navigator.vibrate) navigator.vibrate(40);
+        } catch (err) {
+          globalStatus.innerText = "⚠️ オウム返し録音の開始に失敗しました";
+        }
+      };
+
+      const stopParrotRec = () => {
+        if (!isParrotRecording) return;
+        isParrotRecording = false;
+        btn.classList.remove('parrot-recording');
+        if (parrotRecorder && parrotRecorder.state === 'recording') {
+          parrotRecorder.stop();
+        }
+        if (navigator.vibrate) navigator.vibrate([25, 40]);
+      };
+
+      const onDown = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+
+        if (isParrotRecording) {
+          clearTimeout(parrotTapTimer);
+          parrotTapCount = 0;
+          stopParrotRec();
+          return;
+        }
+
+        parrotTapCount++;
+        clearTimeout(parrotTapTimer);
+
+        if (parrotTapCount >= 2) {
+          parrotTapCount = 0;
+          cancelParrotAll();
+          cycleParrotMode();
+          return;
+        }
+
+        parrotTapTimer = setTimeout(() => {
+          parrotTapCount = 0;
+          startParrotRec();
+        }, 230);
+      };
+
+      const onUp = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!isParrotRecording) return;
+        if (Date.now() - parrotStartTime >= 350) {
+          stopParrotRec();
+        }
+      };
+
+      btn.addEventListener('mousedown', onDown);
+      btn.addEventListener('mouseup', onUp);
+      btn.addEventListener('touchstart', onDown, { passive: false });
+      btn.addEventListener('touchend', onUp, { passive: false });
+    }
+
+    setupParrotButton();
+
+    async function toggleScreenRecording() {
+      const btn = document.getElementById('screenRecBtn');
+      if (!isScreenRecording) {
+        try {
+          const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+          screenChunks = [];
+          const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
+          screenRecorder = new MediaRecorder(stream, { mimeType: mime });
+          screenRecorder.ondataavailable = e => { if (e.data.size > 0) screenChunks.push(e.data); };
+          screenRecorder.onstop = () => {
+            const blob = new Blob(screenChunks, { type: 'video/webm' });
+            saveOrShareFile(blob, `YAMAX画面収録_${Date.now()}.webm`, 'YAMAX画面収録');
+          };
+          stream.getVideoTracks()[0].onended = () => { if (isScreenRecording) toggleScreenRecording(); };
+          screenRecorder.start();
+          isScreenRecording = true;
+          btn.className = "flex-1 bg-rose-600 hover:bg-rose-500 text-white py-1.5 px-2 rounded-xl text-xs font-black border-2 border-white flex items-center justify-center gap-1 animate-pulse";
+          btn.innerHTML = "<span>⏹️ 画面収録終了</span>";
+          globalStatus.innerText = "🎥 画面収録中...";
+        } catch (err) {
+          globalStatus.innerText = "⚠️ 画面収録がキャンセルまたは非対応です";
+        }
+      } else {
+        if (screenRecorder && screenRecorder.state === 'recording') {
+          screenRecorder.stop();
+          screenRecorder.stream.getTracks().forEach(track => track.stop());
+        }
+        isScreenRecording = false;
+        btn.className = "flex-1 bg-white hover:bg-neutral-200 active:scale-95 text-black py-1.5 px-2 rounded-xl text-xs font-black border-2 border-white flex items-center justify-center gap-1 transition-transform";
+        btn.innerHTML = "<span>🎥 画面＋音声収録</span>";
+      }
+    }
+
+    function toggleAudioRecording() {
+      initAudioContext();
+      const btn = document.getElementById('audioRecBtn');
+      if (!isMasterRecording) {
+        try {
+          masterChunks = [];
+          const options = { mimeType: 'audio/webm' };
+          if (!MediaRecorder.isTypeSupported('audio/webm')) {
+            if (MediaRecorder.isTypeSupported('audio/mp4')) options.mimeType = 'audio/mp4';
+            else options.mimeType = '';
+          }
+          masterRecorder = new MediaRecorder(masterDestination.stream, options);
+          masterRecorder.ondataavailable = e => { if (e.data.size > 0) masterChunks.push(e.data); };
+          masterRecorder.onstop = () => {
+            const blob = new Blob(masterChunks, { type: masterRecorder.mimeType || 'audio/webm' });
+            saveOrShareFile(blob, `YAMAX音源_${Date.now()}.webm`, 'YAMAX音声');
+          };
+          masterRecorder.start();
+          isMasterRecording = true;
+          btn.className = "flex-1 bg-rose-600 hover:bg-rose-500 text-white py-1.5 px-2 rounded-xl text-xs font-black border-2 border-white flex items-center justify-center gap-1 animate-pulse";
+          btn.innerHTML = "<span>⏹️ 音源収録終了</span>";
+          globalStatus.innerText = "🎵 音源のみ収録中...";
+        } catch (err) {
+          globalStatus.innerText = "⚠️ 音源収録の開始に失敗しました";
+        }
+      } else {
+        if (masterRecorder && masterRecorder.state === 'recording') masterRecorder.stop();
+        isMasterRecording = false;
+        btn.className = "flex-1 bg-neutral-900 hover:bg-neutral-800 active:scale-95 text-white py-1.5 px-2 rounded-xl text-xs font-black border-2 border-white flex items-center justify-center gap-1 transition-transform";
+        btn.innerHTML = "<span>🎵 音源のみ収録</span>";
+      }
+    }
+
+    function renderPageControls() {
+      const total = appState.pages.length;
+      const current = appState.currentPageIndex;
+      const page = getCurrentPage();
+
+      document.getElementById('pageCountBadge').innerText = `${current + 1}/${total}頁`;
+      document.getElementById('currentPageTitle').innerText = page.name;
+
+      const prevBtn = document.getElementById('prevPageBtn');
+      const nextBtn = document.getElementById('nextPageBtn');
+
+      prevBtn.disabled = current === 0;
+      if (current < total - 1) {
+        nextBtn.disabled = false;
+        nextBtn.innerText = '▶ 次へ';
+      } else if (total < MAX_PAGES) {
+        nextBtn.disabled = false;
+        nextBtn.innerText = '＋ 追加';
+      } else {
+        nextBtn.disabled = true;
+        nextBtn.innerText = '上限(3)';
+      }
+
+      const dotsEl = document.getElementById('pageDots');
+      dotsEl.innerHTML = appState.pages.map((_, idx) => {
+        const isActive = idx === current;
+        return `<button onclick="goToPage(${idx})" class="h-1.5 rounded-full transition-all ${isActive ? 'w-5 bg-white' : 'w-2 bg-neutral-600 hover:bg-neutral-400'}"></button>`;
+      }).join('');
+    }
+
+    function renderPads() {
+      const pageIdx = appState.currentPageIndex;
+      const pageNumber = pageIdx + 1;
+      const pads = getCurrentPads();
+      const isSpeedMode = sliderMode === 'speed';
+
+      padsContainer.innerHTML = pads.map(pad => {
+        const hasAudio = pad.audioBase64 !== null;
+        const loopKey = `${pageIdx}-${pad.id}`;
+        const isLooping = activeLoops[loopKey] !== undefined;
+        const padCode = `${pageNumber}-${pad.id}`;
+        const speedVal = typeof pad.speed === 'number' ? pad.speed : 1.0;
+        const isCustomSpeed = Math.abs(speedVal - 1.0) >= 0.01;
+
+        let stateClasses = '';
+        if (isLooping) {
+          stateClasses = 'bg-emerald-400 border-white text-black is-looping';
+        } else if (pad.isLocked) {
+          stateClasses = 'bg-sky-400 border-white text-black';
+        } else if (hasAudio) {
+          stateClasses = 'bg-amber-400 border-amber-200 hover:bg-amber-300 text-black';
+        } else {
+          stateClasses = 'bg-white border-white hover:bg-neutral-200 text-black';
+        }
+
+        return `
+          <div id="pad-${pad.id}" 
+            class="aspect-square rounded-2xl p-1.5 sm:p-2 flex flex-col justify-between items-center transition-colors duration-100 cursor-pointer select-none border-2 relative ${stateClasses}">
+            
+            <div class="w-full flex justify-between items-center pointer-events-none gap-0.5">
+              <span class="text-[10px] font-black px-1.5 py-0.5 rounded-md ${hasAudio ? 'bg-black text-amber-300' : 'bg-neutral-200 text-black'}">${padCode}</span>
+              <div class="flex items-center gap-0.5">
+                <span id="pad-speed-badge-${pad.id}" class="${(hasAudio && isCustomSpeed) ? '' : 'hidden'} text-[9px] font-mono font-black px-1 py-0.2 rounded bg-violet-700 text-white leading-tight">${speedVal.toFixed(1)}x</span>
+                ${pad.isLocked ? '<span class="text-xs leading-none">🔒</span>' : ''}
+                ${isLooping 
+                  ? '<span class="w-2.5 h-2.5 rounded-full bg-black animate-ping"></span>' 
+                  : hasAudio 
+                    ? '<span class="w-2.5 h-2.5 rounded-full bg-black"></span>' 
+                    : '<span class="w-2 h-2 rounded-full bg-neutral-300"></span>'}
+              </div>
+            </div>
+
+            <div class="text-center leading-tight w-full px-0.5 pointer-events-none">
+              <span id="pad-label-${pad.id}" class="text-xs sm:text-sm font-black tracking-tight block w-full truncate text-black">
+                ${pad.title}
+              </span>
+              <span id="pad-sub-${pad.id}" class="text-[9px] font-mono font-extrabold block mt-0.5 ${hasAudio ? 'text-neutral-900' : 'text-neutral-500'}">
+                ${pad.date ? pad.date : '空き'}
+              </span>
+            </div>
+
+            ${hasAudio ? `
+              <div class="w-full px-0.5 py-0.5 z-20 slider-zone flex flex-col items-center gap-0.5" 
+                onmousedown="event.stopPropagation()" 
+                ontouchstart="event.stopPropagation()" 
+                ontouchmove="event.stopPropagation()" 
+                ontouchend="event.stopPropagation()" 
+                onclick="event.stopPropagation()">
+                ${isSpeedMode ? `
+                  <div class="w-full flex items-center justify-between px-0.5">
+                    <span class="text-[8px] font-black text-violet-950">⚡速度</span>
+                    <button onclick="resetPadSpeed(${pad.id}, event)" class="text-[8px] font-black bg-black/80 text-white px-1 rounded">1.0x</button>
+                  </div>
+                  <input type="range" min="0.5" max="2.0" step="0.05" value="${speedVal}" 
+                    oninput="changePadSpeed(${pad.id}, this.value, event)" 
+                    class="pad-slider-speed w-full h-2 bg-violet-950/30 rounded-lg cursor-pointer block">
+                ` : `
+                  <input type="range" min="0" max="1" step="0.05" value="${pad.volume !== undefined ? pad.volume : 1.0}" 
+                    oninput="changePadVolume(${pad.id}, this.value, event)" 
+                    class="pad-slider w-full h-2 bg-black/25 rounded-lg cursor-pointer block">
+                `}
+              </div>
+            ` : `
+              <div class="w-full text-center pointer-events-none">
+                <span class="text-[9px] font-extrabold text-neutral-600">長押し録音</span>
+              </div>
+            `}
+          </div>
+        `;
+      }).join('');
+
+      pads.forEach(pad => {
+        const el = document.getElementById(`pad-${pad.id}`);
+        const labelEl = document.getElementById(`pad-label-${pad.id}`);
+        if (!el) return;
+
+        let holdTimeout = null;
+        let tapCount = 0;
+        let tapTimer = null;
+        let startX = 0;
+        let startY = 0;
+        let isHolding = false;
+        let swipeMode = null;
+
+        const isSliderTarget = (target) => {
+          return target.tagName === 'INPUT' || target.tagName === 'BUTTON' || target.closest('.slider-zone');
+        };
+
+        const handleTouchStart = (e) => {
+          if (isSliderTarget(e.target)) return;
+          e.preventDefault();
+          initAudioContext();
+          isHolding = true;
+          swipeMode = null;
+          startX = e.touches ? e.touches[0].clientX : e.clientX;
+          startY = e.touches ? e.touches[0].clientY : e.clientY;
+
+          holdTimeout = setTimeout(async () => {
+            if (isHolding && !swipeMode && !pad.isLocked) {
+              tapCount = 0;
+              clearTimeout(tapTimer);
+
+              if (pad.audioBase64 !== null) {
+                isHolding = false;
+                const ok = await showSimpleConfirm('上書き録音しますか？');
+                if (!ok) return;
+              }
+              stopLoop(pageIdx, pad.id);
+              startRecording(pageIdx, pad.id);
+            }
+          }, 320);
+        };
+
+        const handleTouchMove = (e) => {
+          if (!isHolding) return;
+          const currentX = e.touches ? e.touches[0].clientX : e.clientX;
+          const currentY = e.touches ? e.touches[0].clientY : e.clientY;
+          const diffX = currentX - startX;
+          const diffY = currentY - startY;
+
+          if (Math.abs(diffX) > 45 && Math.abs(diffX) > Math.abs(diffY) * 1.3) {
+            if (recordingTarget) return;
+            clearTimeout(holdTimeout);
+            tapCount = 0;
+            clearTimeout(tapTimer);
+            swipeMode = diffX < 0 ? 'page-next' : 'page-prev';
+            globalStatus.innerText = diffX < 0 ? `👉 次のページへ移動 / 新規作成` : `👈 前のページへ移動`;
+            return;
+          }
+
+          if (diffY > 38 && Math.abs(diffY) > Math.abs(diffX)) {
+            if (pad.isLocked) {
+              globalStatus.innerText = `🔒 「${pad.title}」はロック中のため削除できません`;
+              return;
+            }
+            if (!pad.audioBase64) return;
+
+            swipeMode = 'delete';
+            clearTimeout(holdTimeout);
+            tapCount = 0;
+            clearTimeout(tapTimer);
+            if (recordingTarget && recordingTarget.padId === pad.id) {
+              if (mediaRecorder && mediaRecorder.state === 'recording') {
+                recordingTarget = null;
+                mediaRecorder.stop();
+              }
+            }
+            el.classList.add('is-deleting');
+            el.classList.remove('is-recording', 'is-locking');
+            if (labelEl) labelEl.innerText = '🗑️ 削除';
+            globalStatus.innerText = `🗑️ 指を離すと削除確認が開きます`;
+          } 
+          else if (diffY < -38 && Math.abs(diffY) > Math.abs(diffX)) {
+            swipeMode = 'lock';
+            clearTimeout(holdTimeout);
+            tapCount = 0;
+            clearTimeout(tapTimer);
+            if (recordingTarget && recordingTarget.padId === pad.id) {
+              if (mediaRecorder && mediaRecorder.state === 'recording') {
+                recordingTarget = null;
+                mediaRecorder.stop();
+              }
+            }
+            el.classList.add('is-locking');
+            el.classList.remove('is-recording', 'is-deleting');
+            if (labelEl) labelEl.innerText = pad.isLocked ? '🔓 解除' : '🔒 ロック';
+            globalStatus.innerText = `🔒 指を離すとロックを反転します`;
+          }
+        };
+
+        const handleTouchEnd = async (e) => {
+          if (!isHolding) return;
+          e.preventDefault();
+          isHolding = false;
+          clearTimeout(holdTimeout);
+          el.classList.remove('is-deleting', 'is-locking');
+
+          if (swipeMode === 'page-next') { nextOrAddPage(); return; }
+          if (swipeMode === 'page-prev') { prevPage(); return; }
+
+          if (swipeMode === 'delete') {
+            const ok = await showSimpleConfirm('削除しますか？');
+            if (ok) {
+              stopLoop(pageIdx, pad.id);
+              pad.audioBase64 = null;
+              pad.date = null;
+              pad.speed = 1.0;
+              pad.isLocked = false;
+              saveState();
+              renderAll();
+              globalStatus.innerText = `✨ 「${pad.title}」の音声を削除しました！`;
+              if (navigator.vibrate) navigator.vibrate([40, 40]);
+            } else {
+              renderAll();
+              globalStatus.innerText = `削除をキャンセルしました`;
+            }
+            return;
+          }
+
+          if (swipeMode === 'lock') {
+            pad.isLocked = !pad.isLocked;
+            saveState();
+            renderAll();
+            globalStatus.innerText = pad.isLocked ? `🔒 「${pad.title}」をロックしました！` : `🔓 「${pad.title}」のロックを解除しました`;
+            if (navigator.vibrate) navigator.vibrate([30, 30, 30]);
+            return;
+          }
+
+          if (recordingTarget && recordingTarget.padId === pad.id) {
+            stopRecording();
+            return;
+          }
+
+          tapCount++;
+          clearTimeout(tapTimer);
+
+          if (tapCount >= 3) {
+            tapCount = 0;
+            renamePad(pad.id);
+          } else {
+            tapTimer = setTimeout(() => {
+              const finalCount = tapCount;
+              tapCount = 0;
+              if (finalCount === 1) playPadAudio(pageIdx, pad.id);
+              else if (finalCount === 2) toggleLoopPadAudio(pageIdx, pad.id);
+            }, 280);
+          }
+        };
+
+        el.addEventListener('mousedown', handleTouchStart);
+        el.addEventListener('mousemove', handleTouchMove);
+        el.addEventListener('mouseup', handleTouchEnd);
+        el.addEventListener('mouseleave', () => {
+          if (isHolding && !recordingTarget) {
+            isHolding = false;
+            clearTimeout(holdTimeout);
+            el.classList.remove('is-deleting', 'is-locking');
+            renderAll();
+          }
+        });
+
+        el.addEventListener('touchstart', handleTouchStart, { passive: false });
+        el.addEventListener('touchmove', handleTouchMove, { passive: false });
+        el.addEventListener('touchend', handleTouchEnd, { passive: false });
+      });
+    }
+
+    function renderAll() {
+      renderPageControls();
+      renderPads();
+    }
+
+    function startRecording(pageIdx, padId) {
+      if (!mediaRecorder) return;
+      const pad = appState.pages[pageIdx].pads.find(p => p.id === padId);
+      if (pad && pad.isLocked) {
+        globalStatus.innerText = `🔒 「${pad.title}」はロックされています`;
+        return;
+      }
+      if (mediaRecorder.state === 'recording') return;
+
+      recordingTarget = { pageIndex: pageIdx, padId };
+      audioChunks = [];
+      mediaRecorder.start();
+
+      const padEl = document.getElementById(`pad-${padId}`);
+      const labelEl = document.getElementById(`pad-label-${padId}`);
+      if (padEl) padEl.classList.add('is-recording');
+      if (labelEl) labelEl.innerText = '録音中...';
+      globalStatus.innerText = `🔴 「${pad.title}」録音中...（離すと保存）`;
+
+      if (navigator.vibrate) navigator.vibrate(60);
+    }
+
+    function stopRecording() {
+      if (!recordingTarget || !mediaRecorder) return;
+      const { pageIndex, padId } = recordingTarget;
+      const pad = appState.pages[pageIndex]?.pads.find(p => p.id === padId);
+      const padName = pad ? pad.title : `Pad ${pageIndex + 1}-${padId}`;
+      if (mediaRecorder.state === 'recording') mediaRecorder.stop();
+
+      const padEl = document.getElementById(`pad-${padId}`);
+      if (padEl) padEl.classList.remove('is-recording');
+      globalStatus.innerText = `✨ 「${padName}」に音声を保存しました！`;
+
+      if (navigator.vibrate) navigator.vibrate([30, 50, 30]);
+    }
+
+    async function playPadAudio(pageIdx, id) {
+      const loopKey = `${pageIdx}-${id}`;
+      if (activeLoops[loopKey]) {
+        stopLoop(pageIdx, id);
+        return;
+      }
+      const pad = appState.pages[pageIdx].pads.find(p => p.id === id);
+      if (!pad || !pad.audioBase64) {
+        globalStatus.innerText = `💡 「${pad.title}」は空きです（長押し:録音 / 3回タップ:名前変更）`;
+        return;
+      }
+      try {
+        initAudioContext();
+        const buffer = await getAudioBuffer(pad.audioBase64);
+        const source = audioCtx.createBufferSource();
+        source.buffer = buffer;
+
+        const speedVal = typeof pad.speed === 'number' ? pad.speed : 1.0;
+        source.playbackRate.setValueAtTime(speedVal, audioCtx.currentTime);
+
+        const padGain = audioCtx.createGain();
+        padGain.gain.setValueAtTime(pad.volume !== undefined ? pad.volume : 1.0, audioCtx.currentTime);
+
+        source.connect(padGain);
+        padGain.connect(masterGainNode);
+
+        activeOneShots[loopKey] = { source, gainNode: padGain };
+        source.onended = () => {
+          if (activeOneShots[loopKey] && activeOneShots[loopKey].source === source) {
+            delete activeOneShots[loopKey];
+          }
+        };
+
+        source.start(0);
+        const speedNote = Math.abs(speedVal - 1.0) >= 0.01 ? ` (${speedVal.toFixed(1)}x)` : '';
+        globalStatus.innerText = `▶ 「${pad.title}」${speedNote} 再生中`;
+      } catch (err) {
+        globalStatus.innerText = "⚠️ 再生に失敗しました";
+      }
+    }
+
+    async function toggleLoopPadAudio(pageIdx, id) {
+      const loopKey = `${pageIdx}-${id}`;
+      const pad = appState.pages[pageIdx].pads.find(p => p.id === id);
+      if (activeLoops[loopKey]) {
+        stopLoop(pageIdx, id);
+        globalStatus.innerText = `⏹ 「${pad.title}」ループ停止`;
+        return;
+      }
+      if (!pad || !pad.audioBase64) return;
+
+      try {
+        initAudioContext();
+        const buffer = await getAudioBuffer(pad.audioBase64);
+
+        const playLoop = () => {
+          if (!activeLoops[loopKey]) return;
+          const source = audioCtx.createBufferSource();
+          source.buffer = buffer;
+          source.loop = true;
+
+          const speedVal = typeof pad.speed === 'number' ? pad.speed : 1.0;
+          source.playbackRate.setValueAtTime(speedVal, audioCtx.currentTime);
+
+          const padGain = audioCtx.createGain();
+          padGain.gain.setValueAtTime(pad.volume !== undefined ? pad.volume : 1.0, audioCtx.currentTime);
+
+          source.connect(padGain);
+          padGain.connect(masterGainNode);
+
+          activeLoops[loopKey].source = source;
+          activeLoops[loopKey].gainNode = padGain;
+          source.start(0);
+        };
+
+        activeLoops[loopKey] = { source: null, gainNode: null };
+        playLoop();
+        renderAll();
+        globalStatus.innerText = `🔄 「${pad.title}」ループ再生中`;
+      } catch (err) {
+        globalStatus.innerText = "⚠️ ループ再生に失敗しました";
+      }
+    }
+
+    function stopLoop(pageIdx, id) {
+      const loopKey = `${pageIdx}-${id}`;
+      if (activeLoops[loopKey]) {
+        if (activeLoops[loopKey].source) {
+          try { activeLoops[loopKey].source.stop(); } catch(e) {}
+        }
+        delete activeLoops[loopKey];
+        renderAll();
+      }
+    }
+
+    async function getAudioBuffer(base64) {
+      const base64Data = base64.split(',')[1];
+      const binaryString = atob(base64Data);
+      const len = binaryString.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) bytes[i] = binaryString.charCodeAt(i);
+      return await audioCtx.decodeAudioData(bytes.buffer);
+    }
+
+    async function stopAllLoopsAndClear() {
+      const pageIdx = appState.currentPageIndex;
+      const page = getCurrentPage();
+      const ok = await showSimpleConfirm('削除しますか？');
+      if (!ok) return;
+
+      page.pads.forEach(p => {
+        if (!p.isLocked) {
+          stopLoop(pageIdx, p.id);
+          p.audioBase64 = null;
+          p.volume = 1.0;
+          p.speed = 1.0;
+          p.date = null;
+        }
+      });
+      saveState();
+      renderAll();
+      globalStatus.innerText = `「${page.name}」のロック外パッドをクリアしました`;
+    }
+
+    loadState();
+  </script>
+</body>
+</html>
